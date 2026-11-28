@@ -37,14 +37,14 @@ Na tela inicial, toque em **Proprietário** ou **Funcionário** e entre com a co
 
 ## 🎯 O projeto
 
-O Massa Mia nasceu como um programa Java no terminal, evoluiu para um site em Next.js na atividade anterior e agora ganha sua **versão mobile com Expo (React Native)** para a disciplina de **Web Mobile**. O objetivo é resolver uma limitação da versão anterior (pensada apenas para desktop), permitindo que garçons, atendentes e o proprietário operem o sistema diretamente pelo celular, compartilhando o mesmo banco de dados na nuvem (Back4App).
+O Massa Mia nasceu como um programa Java no terminal, evoluiu para um site em Next.js na atividade anterior e agora ganha sua **versão mobile com Expo (React Native)** para a disciplina de **Web Mobile**. O objetivo é resolver uma limitação da versão anterior (pensada apenas para desktop), permitindo que garçons, atendentes e o proprietário operem o sistema diretamente pelo celular, conectado ao seu próprio app no Back4App — um projeto novo, criado para a versão mobile, para o qual as classes e o Cloud Code da versão web foram portados.
 
 | Versão Web Anterior 💻                       | Nova Versão Mobile (Expo) 📱                               |
 | -------------------------------------------- | ---------------------------------------------------------- |
 | Interface focada em telas grandes (desktop)  | Interface responsiva e nativa para Android, iOS e Web      |
 | Navegação via rotas web (Next.js App Router) | Navegação mobile nativa (Expo Router / Tabs / Stack)       |
 | Tabelas extensas com ordenação via URL       | Listas otimizadas para toque, cartões e filtros rápidos    |
-| Mesma base de dados e regras de negócio      | Reaproveitamento total do backend e Cloud Code no Back4App |
+| Mesmo esquema de dados e regras de negócio  | Classes, dados e Cloud Code portados para um app novo no Back4App |
 
 ## ✨ Funcionalidades
 
@@ -80,11 +80,11 @@ O Massa Mia nasceu como um programa Java no terminal, evoluiu para um site em Ne
 
 ## 🧠 Arquitetura
 
-O aplicativo Expo se comunica com o Back4App por meio de uma camada de serviços isolada (`[PLACEHOLDER: caminho da pasta de serviços, ex: src/services/backend.ts]`), utilizando variáveis de ambiente públicas do Expo (`EXPO_PUBLIC_*`) para configurar a conexão com a API REST do Parse.
+O aplicativo Expo se comunica com o Back4App por meio de uma camada de serviços isolada (`src/lib/parse.ts` para o transporte HTTP e `src/lib/backend.ts` para o CRUD das classes), utilizando variáveis de ambiente públicas do Expo (`EXPO_PUBLIC_*`) para configurar a conexão com a API REST do Parse.
 
 ```mermaid
 flowchart LR
-    A["📱 App Mobile<br/>Expo + React Native"] -->|"REST API (fetch / Parse)<br/>criar · ler · atualizar · remover"| B["[PLACEHOLDER: src/services/api.ts]<br/>Camada de comunicação"]
+    A["📱 App Mobile<br/>Expo + React Native"] -->|"REST API (fetch / Parse)<br/>criar · ler · atualizar · remover"| B["src/lib/parse.ts<br/>+ src/lib/backend.ts"]
     B -->|"HTTPS + App Keys"| C["☁️ Back4App"]
     C --> D["Cloud Code<br/>Validações e 9 relatórios"]
     D --> E[("🗄️ Produto · Pedido<br/>Evento · ItemProduto")]
@@ -93,7 +93,7 @@ flowchart LR
 
 ## ☁️ Configurando o Back4App
 
-O app usa o mesmo banco do site (Back4App). Para rodar localmente:
+O app usa um **app novo** no Back4App (o banco da versão web não é reaproveitado). Para rodar localmente:
 
 1. **Chaves de acesso** — copie o `.env.example` para `.env.local` e preencha com as chaves do app no Back4App (_App Settings › Security & Keys_):
 
@@ -111,6 +111,6 @@ O prefixo `EXPO_PUBLIC_` é obrigatório: sem ele o Expo não leva a variável p
 npx expo start -c
 ```
 
-3. **Conta de proprietário** — o cadastro pelo app sempre cria funcionário. Para ter um proprietário, abra a classe `_User` no Back4App (_Database › Browser_), crie a coluna `papel` (tipo **String**) e preencha `proprietario` (tudo minúsculo e sem acento) no usuário desejado.
+3. **Conta de proprietário** — o cadastro pelo app sempre cria funcionário. Para ter um proprietário, abra a classe `_User` no Back4App (_Database › Browser_), crie a coluna `papel` (tipo **String**) e preencha `proprietario` (tudo minúsculo e sem acento) no usuário desejado. Ou rode `node backend/finalizar-back4app.js` para criar as colunas e marcar a conta automaticamente — veja `backend/README.md`.
 4. **Coluna `nome`** — se o cadastro der erro de permissão (`addField`), crie em `_User` a coluna `nome` (tipo **String**).
 5. **Publicação** — o `eas update` grava as chaves no app publicado, então o `.env.local` precisa existir na máquina de quem publica.
