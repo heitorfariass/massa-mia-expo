@@ -6,6 +6,7 @@ Arquivos que configuram o **app novo** do Back4App usado por este aplicativo:
 | --- | --- |
 | `main.js` | Validações do servidor (`beforeSave`/`afterDelete` de Produto, Pedido, Evento e ItemProduto) |
 | `relatorios.js` | As 9 Cloud Functions `pergunta1..9` usadas pela tela de Relatórios |
+| `cloud-code-unico.js` | Junção de `main.js` + `relatorios.js` num só arquivo, para quando o painel só publica um arquivo por Deploy |
 | `seed.js` | Popula o banco com os dados de exemplo (15 produtos, 160 pedidos, 40 eventos, 232 itens) |
 | `chaves.js` | Lê `.env.local` e `.env.seed.local` e coloca as chaves em `process.env` |
 | `semear.js` | Atalho: `node backend/semear.js` |
@@ -44,6 +45,8 @@ O app chama `/functions/pergunta1..9`, que só existem depois de publicar `main.
 2. Abra o `main.js` que já aparece na árvore e substitua todo o conteúdo pelo `backend/main.js` deste repositório.
 3. Crie um arquivo novo, no mesmo nível, chamado `relatorios.js`, e cole o conteúdo de `backend/relatorios.js` (o `main.js` faz `require('./relatorios.js')`, então os dois precisam estar na mesma pasta).
 4. Clique em **Deploy** e espere o status ficar verde.
+
+> **Se o painel publicar só um arquivo por vez** (a versão sobe apenas com o `main.js` ou apenas com o `relatorios.js`), use a versão única `backend/cloud-code-unico.js`: é a junção dos dois, já sem o `require`. Cole o arquivo inteiro no `main.js` do painel e faça o Deploy.
 
 Conferindo pela API:
 
