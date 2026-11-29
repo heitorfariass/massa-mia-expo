@@ -1,5 +1,4 @@
 // Funções de dados do app (vendas, eventos, cardápio, relatórios).
-// Portado de lib/backend.js do projeto Next: agora roda no próprio aparelho.
 
 import { dataValida, STATUS_EVENTO, TIPOS_EVENTO } from './format';
 import { ParseError, pedir, ponteiro } from './parse';
@@ -17,12 +16,9 @@ import type {
   VendaEdicao,
 } from './types';
 
-/** Documento cru do Parse. */
+
 type Doc = Record<string, any> & { objectId: string };
 
-// ---------- Leitura ----------
-
-// O Parse devolve no máximo 1000 registros por consulta.
 async function listar(classe: string, parametros = ''): Promise<Doc[]> {
   const json = await pedir<{ results: Doc[] }>('/classes/' + classe + '?limit=1000' + parametros);
   return json.results;
@@ -32,7 +28,6 @@ function descricao(produto: Doc): string {
   return (produto.categoria === 'PIZZA' ? 'Pizza ' : 'Bebida ') + produto.nome + ' (' + produto.tamanho + ')';
 }
 
-// Itens agrupados pelo objectId do pedido/evento dono ('pedido' ou 'evento')
 async function itensPor(campo: 'pedido' | 'evento'): Promise<Record<string, Item[]>> {
   const where = encodeURIComponent(JSON.stringify({ [campo]: { $exists: true } }));
   const itens = await listar('ItemProduto', '&include=produto&where=' + where);
@@ -54,7 +49,6 @@ function somaItens(itens: Item[]): number {
   return itens.reduce((soma, item) => soma + item.preco * item.quantidade, 0);
 }
 
-/** Vendas do salão, da mais recente para a mais antiga. */
 export async function listarVendas(): Promise<Venda[]> {
   const [pedidos, itens] = await Promise.all([listar('Pedido', '&order=-numPedido'), itensPor('pedido')]);
   return pedidos.map((p) => {
@@ -62,8 +56,6 @@ export async function listarVendas(): Promise<Venda[]> {
     return { ...p, itens: lista, total: somaItens(lista) } as unknown as Venda;
   });
 }
-
-/** Lê todos os itens da venda, ordenados por ID, sem depender da lista geral. */
 async function itensDaVenda(id: string): Promise<ItemVendaEdicao[]> {
   const pedido = ponteiro('Pedido', id);
   const filtro = encodeURIComponent(JSON.stringify({ pedido }));
@@ -99,7 +91,6 @@ async function itensDaVenda(id: string): Promise<ItemVendaEdicao[]> {
   return itens;
 }
 
-/** Busca uma venda específica e seus itens completos para edição. */
 export async function buscarVendaParaEdicao(id: string): Promise<VendaEdicao | null> {
   let pedido: Doc;
   try {
@@ -112,7 +103,6 @@ export async function buscarVendaParaEdicao(id: string): Promise<VendaEdicao | n
   return { ...pedido, itens, total: somaItens(itens) } as unknown as VendaEdicao;
 }
 
-/** Eventos, do mais recente para o mais antigo. */
 export async function listarEventos(): Promise<Evento[]> {
   const [eventos, itens] = await Promise.all([listar('Evento', '&order=-numEvento'), itensPor('evento')]);
   return eventos.map((e) => {
@@ -124,15 +114,12 @@ export async function listarEventos(): Promise<Evento[]> {
   });
 }
 
-/** Cardápio (para os selects de produto). */
 export async function listarProdutos(): Promise<Produto[]> {
   const produtos = await listar('Produto', '&order=categoria,nome');
   return produtos.map((p) => ({ ...p, descricao: descricao(p) }) as unknown as Produto);
 }
 
-// ---------- Relatórios (Cloud Code) ----------
 
-/** Chama uma das 9 perguntas do dono (Cloud Code do Back4App). */
 export async function chamarPergunta<T = any>(numero: number): Promise<T> {
   const json = await pedir<{ result: T }>('/functions/pergunta' + numero, 'POST', {});
   return json.result;
@@ -154,8 +141,6 @@ export async function carregarRelatorios(): Promise<Relatorios> {
   };
 }
 
-// ---------- Validação (as telas usam antes de enviar) ----------
-
 function validarItens(itens: ItemEntrada[]): string | null {
   for (const item of itens) {
     if (!Number.isSafeInteger(item.quantidade) || item.quantidade < 1 || item.quantidade > 999) {
@@ -165,7 +150,6 @@ function validarItens(itens: ItemEntrada[]): string | null {
   return null;
 }
 
-/** Devolve a mensagem de erro ou null se estiver tudo certo. */
 export function validarVenda(dados: DadosVenda, permitirAvaliacaoZero = false): string | null {
   if (!dados.cliente.trim()) return 'Informe o nome do cliente.';
   if (!dataValida(dados.data)) return 'Data inválida.';
@@ -181,7 +165,6 @@ export function validarVenda(dados: DadosVenda, permitirAvaliacaoZero = false): 
   return validarItens(dados.itens);
 }
 
-/** Devolve a mensagem de erro ou null se estiver tudo certo. */
 export function validarEvento(dados: DadosNovoEvento): string | null {
   if (
     !dados.responsavel.trim() ||
@@ -198,9 +181,6 @@ export function validarEvento(dados: DadosNovoEvento): string | null {
   return validarItens(dados.itens);
 }
 
-// ---------- Escrita ----------
-
-/** Grava o pedido e depois os itens; se um item falhar, desfaz o pedido. */
 export async function criarVenda(dados: DadosVenda): Promise<{ objectId: string; numPedido: number | null }> {
   const { data, cliente, formaPagamento, status, avaliacao, motivoCancelamento, itens } = dados;
   const pedido = await pedir<Doc>('/classes/Pedido', 'POST', {
@@ -229,7 +209,6 @@ export async function criarVenda(dados: DadosVenda): Promise<{ objectId: string;
   return { objectId: pedido.objectId, numPedido: pedido.numPedido ?? null };
 }
 
-/** Agenda um evento (com buffet opcional); se um item falhar, desfaz o evento. */
 export async function criarEvento(dados: DadosNovoEvento): Promise<{ objectId: string; numEvento: number | null }> {
   const erroValidacao = validarEvento(dados);
   if (erroValidacao) throw new Error(erroValidacao);
@@ -259,7 +238,6 @@ export async function criarEvento(dados: DadosNovoEvento): Promise<{ objectId: s
     throw erro;
   }
 
-  // O POST só devolve objectId/createdAt; o número vem do Cloud Code.
   let numEvento: number | null = evento.numEvento ?? null;
   if (numEvento === null) {
     try {
@@ -273,7 +251,7 @@ export async function criarEvento(dados: DadosNovoEvento): Promise<{ objectId: s
 }
 
 export async function removerVenda(id: string): Promise<void> {
-  await pedir('/classes/Pedido/' + id, 'DELETE'); // Cloud Code apaga os itens em cascata
+  await pedir('/classes/Pedido/' + id, 'DELETE'); 
 }
 
 export async function removerEvento(id: string): Promise<void> {
@@ -289,15 +267,11 @@ export async function atualizarStatusEvento(id: string, status: string): Promise
   await pedir('/classes/Evento/' + id, 'PUT', { status });
 }
 
-// Itens (ItemProduto) que pertencem a um pedido ou a um evento
 async function itensDoDono(campo: 'pedido' | 'evento', classeDono: string, id: string): Promise<Doc[]> {
   const where = encodeURIComponent(JSON.stringify({ [campo]: ponteiro(classeDono, id) }));
   return listar('ItemProduto', '&where=' + where);
 }
 
-// Deixa os itens do pedido/evento iguais à lista recebida.
-// Se o produto continua o mesmo, mantém o item (e o precoUnitario dele) e só
-// atualiza a quantidade. Remove o que saiu e cria o que entrou.
 async function sincronizarItens(
   campo: 'pedido' | 'evento',
   classeDono: string,
@@ -338,7 +312,6 @@ async function sincronizarItens(
   await Promise.all(operacoes);
 }
 
-/** Edita um pedido já cadastrado (mesmos campos de criarVenda). */
 export async function atualizarVenda(id: string, dados: DadosVenda, originais: ItemVendaEdicao[]): Promise<void> {
   const { data, cliente, formaPagamento, status, avaliacao, motivoCancelamento, itens } = dados;
   const atuais = await itensDaVenda(id);
@@ -373,7 +346,6 @@ export async function atualizarVenda(id: string, dados: DadosVenda, originais: I
   await Promise.all(operacoes);
 }
 
-/** Edita um evento já cadastrado. `itens` = buffet; o resto são campos da classe Evento. */
 export async function atualizarEvento(id: string, { itens, ...campos }: DadosEdicaoEvento): Promise<void> {
   if (campos.status) conferirStatusEvento(campos.status);
   if (Object.keys(campos).length > 0) {
