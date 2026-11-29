@@ -15,8 +15,8 @@
 
 | Acesso                                                   | Link                                                 |
 | -------------------------------------------------------- | ---------------------------------------------------- |
-| 📱 App publicado no Expo (QR Code — update over-the-air) | _PREENCHER: link do EAS Update_                      |
-| 📺 Vídeo no YouTube (até 4 min, com o CRUD de vendas)    | _PREENCHER: link do vídeo_                           |
+| 📱 App publicado no Expo (QR Code — update over-the-air) | (https://expo.dev/preview/update?message=lib&updateRuntimeVersion=1.0.0&createdAt=2026-11-24T23%3A56%3A53.513Z&slug=exp&projectId=ad246661-26a3-4684-81bd-40d683f9ac61&group=5da199fc-880c-4513-ae72-82687a26923f)                      |
+| 📺 Vídeo no YouTube (até 4 min, com o CRUD de vendas)    | (https://youtube.com/shorts/zGk1gHMk6L8?feature=share)                         |
 | 🌐 Versão web anterior (Next.js)                         | [massa-mia.vercel.app](https://massa-mia.vercel.app) |
 
 Para abrir o app publicado, instale o **Expo Go** no celular e leia o QR Code da página do link acima.
