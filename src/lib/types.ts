@@ -45,6 +45,16 @@ export interface Venda {
   total: number;
 }
 
+/** Retrato dos itens usado para detectar alterações durante a edição. */
+export interface ItemVendaEdicao extends Item {
+  objectId: string;
+  updatedAt: string;
+}
+
+export interface VendaEdicao extends Omit<Venda, 'itens'> {
+  itens: ItemVendaEdicao[];
+}
+
 export interface Evento {
   objectId: string;
   numEvento: number;

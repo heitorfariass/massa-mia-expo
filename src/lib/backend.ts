@@ -2,7 +2,7 @@
 // Portado de lib/backend.js do projeto Next: agora roda no próprio aparelho.
 
 import { dataValida, STATUS_EVENTO, TIPOS_EVENTO } from './format';
-import { pedir, ponteiro } from './parse';
+import { ParseError, pedir, ponteiro } from './parse';
 import type {
   DadosEdicaoEvento,
   DadosNovoEvento,
@@ -10,9 +10,11 @@ import type {
   Evento,
   Item,
   ItemEntrada,
+  ItemVendaEdicao,
   Produto,
   Relatorios,
   Venda,
+  VendaEdicao,
 } from './types';
 
 /** Documento cru do Parse. */
@@ -59,6 +61,55 @@ export async function listarVendas(): Promise<Venda[]> {
     const lista = itens[p.objectId] || [];
     return { ...p, itens: lista, total: somaItens(lista) } as unknown as Venda;
   });
+}
+
+/** Lê todos os itens da venda, ordenados por ID, sem depender da lista geral. */
+async function itensDaVenda(id: string): Promise<ItemVendaEdicao[]> {
+  const pedido = ponteiro('Pedido', id);
+  const filtro = encodeURIComponent(JSON.stringify({ pedido }));
+  const contagem = await pedir<{ count?: number }>('/classes/ItemProduto?where=' + filtro + '&limit=0&count=1');
+  if (!Number.isSafeInteger(contagem.count) || contagem.count! < 0) {
+    throw new Error('Não foi possível confirmar a quantidade de itens da venda.');
+  }
+
+  const itens: ItemVendaEdicao[] = [];
+  let ultimoId = '';
+  while (true) {
+    const where = encodeURIComponent(JSON.stringify({ pedido, ...(ultimoId ? { objectId: { $gt: ultimoId } } : {}) }));
+    const pagina = await listar('ItemProduto', '&include=produto&order=objectId&where=' + where);
+    if (pagina.length === 0) break;
+    for (const item of pagina) {
+      const produto = item.produto;
+      if (typeof item.objectId !== 'string' || item.objectId <= ultimoId ||
+          typeof item.updatedAt !== 'string' || !produto || produto.__type === 'Pointer' ||
+          typeof produto.objectId !== 'string' || typeof produto.nome !== 'string' ||
+          typeof produto.tamanho !== 'string' || !['PIZZA', 'BEBIDA'].includes(produto.categoria) ||
+          !Number.isSafeInteger(item.quantidade) || item.quantidade < 1 ||
+          typeof item.precoUnitario !== 'number' || !Number.isFinite(item.precoUnitario)) {
+        throw new Error('Não foi possível carregar todos os dados dos itens e produtos desta venda.');
+      }
+      ultimoId = item.objectId;
+      itens.push({ objectId: item.objectId, updatedAt: item.updatedAt, produtoId: produto.objectId,
+        descricao: descricao(produto), quantidade: item.quantidade, preco: item.precoUnitario });
+    }
+  }
+  if (itens.length !== contagem.count) {
+    throw new Error('Os itens da venda mudaram durante a consulta. Tente novamente.');
+  }
+  return itens;
+}
+
+/** Busca uma venda específica e seus itens completos para edição. */
+export async function buscarVendaParaEdicao(id: string): Promise<VendaEdicao | null> {
+  let pedido: Doc;
+  try {
+    pedido = await pedir<Doc>('/classes/Pedido/' + encodeURIComponent(id));
+  } catch (erro) {
+    if (erro instanceof ParseError && erro.codigo === 101) return null;
+    throw erro;
+  }
+  const itens = await itensDaVenda(id);
+  return { ...pedido, itens, total: somaItens(itens) } as unknown as VendaEdicao;
 }
 
 /** Eventos, do mais recente para o mais antigo. */
@@ -115,13 +166,13 @@ function validarItens(itens: ItemEntrada[]): string | null {
 }
 
 /** Devolve a mensagem de erro ou null se estiver tudo certo. */
-export function validarVenda(dados: DadosVenda): string | null {
+export function validarVenda(dados: DadosVenda, permitirAvaliacaoZero = false): string | null {
   if (!dados.cliente.trim()) return 'Informe o nome do cliente.';
   if (!dataValida(dados.data)) return 'Data inválida.';
   if (dados.status === 'SERVIDO') {
     if (dados.itens.length === 0) return 'Adicione pelo menos um item à venda.';
-    if (!Number.isInteger(dados.avaliacao) || dados.avaliacao < 1 || dados.avaliacao > 5) {
-      return 'A avaliação deve ser de 1 a 5.';
+    if (!Number.isInteger(dados.avaliacao) || dados.avaliacao < (permitirAvaliacaoZero ? 0 : 1) || dados.avaliacao > 5) {
+      return permitirAvaliacaoZero ? 'A avaliação deve ser de 0 a 5.' : 'A avaliação deve ser de 1 a 5.';
     }
   }
   if (dados.status === 'CANCELADO' && !dados.motivoCancelamento.trim()) {
@@ -288,8 +339,18 @@ async function sincronizarItens(
 }
 
 /** Edita um pedido já cadastrado (mesmos campos de criarVenda). */
-export async function atualizarVenda(id: string, dados: DadosVenda): Promise<void> {
+export async function atualizarVenda(id: string, dados: DadosVenda, originais: ItemVendaEdicao[]): Promise<void> {
   const { data, cliente, formaPagamento, status, avaliacao, motivoCancelamento, itens } = dados;
+  const atuais = await itensDaVenda(id);
+  if (atuais.length !== originais.length || atuais.some((item, indice) => {
+    const original = originais[indice];
+    return !original || item.objectId !== original.objectId || item.updatedAt !== original.updatedAt ||
+      item.produtoId !== original.produtoId || item.quantidade !== original.quantidade || item.preco !== original.preco;
+  })) throw new Error('Os itens desta venda foram alterados. Reabra a edição para carregar os dados atuais.');
+  if (new Set(originais.map((item) => item.produtoId)).size !== originais.length ||
+      new Set(itens.map((item) => item.produtoId)).size !== itens.length) {
+    throw new Error('Esta venda possui linhas repetidas do mesmo produto e não pode ser editada com segurança.');
+  }
   await pedir('/classes/Pedido/' + id, 'PUT', {
     data,
     cliente,
@@ -298,7 +359,18 @@ export async function atualizarVenda(id: string, dados: DadosVenda): Promise<voi
     avaliacao: status === 'SERVIDO' ? avaliacao : 0,
     motivoCancelamento: status === 'CANCELADO' ? motivoCancelamento : '',
   });
-  if (itens) await sincronizarItens('pedido', 'Pedido', id, itens);
+  const desejados = new Map(itens.map((item) => [item.produtoId, item.quantidade]));
+  const operacoes: Promise<unknown>[] = [];
+  for (const item of originais) {
+    const quantidade = desejados.get(item.produtoId);
+    desejados.delete(item.produtoId);
+    if (quantidade === undefined) operacoes.push(pedir('/classes/ItemProduto/' + encodeURIComponent(item.objectId), 'DELETE'));
+    else if (quantidade !== item.quantidade) operacoes.push(pedir('/classes/ItemProduto/' + encodeURIComponent(item.objectId), 'PUT', { quantidade }));
+  }
+  for (const [produtoId, quantidade] of desejados) {
+    operacoes.push(pedir('/classes/ItemProduto', 'POST', { produto: ponteiro('Produto', produtoId), quantidade, pedido: ponteiro('Pedido', id) }));
+  }
+  await Promise.all(operacoes);
 }
 
 /** Edita um evento já cadastrado. `itens` = buffet; o resto são campos da classe Evento. */
