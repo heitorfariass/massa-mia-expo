@@ -12,11 +12,8 @@ export interface Produto {
   categoria: CategoriaProduto;
   tamanho: string;
   preco: number;
-  /** Ex.: "Pizza Calabresa (Grande)" */
   descricao: string;
 }
-
-/** Item (pizza/bebida) de um pedido ou do buffet de um evento. */
 export interface Item {
   produtoId: string;
   descricao: string;
@@ -24,7 +21,6 @@ export interface Item {
   preco: number;
 }
 
-/** Item como o formulário envia: só o produto e a quantidade. */
 export interface ItemEntrada {
   produtoId: string;
   quantidade: number;
@@ -45,7 +41,6 @@ export interface Venda {
   total: number;
 }
 
-/** Retrato dos itens usado para detectar alterações durante a edição. */
 export interface ItemVendaEdicao extends Item {
   objectId: string;
   updatedAt: string;
@@ -58,7 +53,6 @@ export interface VendaEdicao extends Omit<Venda, 'itens'> {
 export interface Evento {
   objectId: string;
   numEvento: number;
-  /** AAAA-MM-DD */
   data: string;
   tipo: string;
   responsavel: string;
@@ -68,15 +62,11 @@ export interface Evento {
   publicoReal: number;
   avaliacao: number;
   status: StatusEvento;
-  diaSemana: number;
-  /** Valor do buffet (soma dos itens) */
+  diaSemana: number;  
   buffet: number;
   itens: Item[];
-  /** precoIngresso, repetido por conveniência nas telas */
   ingresso: number;
-  /** Receita de ingressos (preço x vendidos) */
   ingressos: number;
-  /** ingressos + buffet */
   total: number;
 }
 
@@ -99,7 +89,6 @@ export interface DadosNovoEvento {
   itens: ItemEntrada[];
 }
 
-/** Campos editáveis de um evento (só os reais da classe Evento) + buffet. */
 export interface DadosEdicaoEvento {
   data?: string;
   tipo?: string;
@@ -121,8 +110,6 @@ export interface Usuario {
   papel: Papel;
   sessionToken: string;
 }
-
-// ---- Relatórios (Cloud Code: pergunta1..pergunta9) ----
 
 export interface MaisConsumido {
   produtos: string[];
