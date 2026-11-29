@@ -28,6 +28,10 @@ export function Painel({ papel, acoes }: PainelProps) {
   }
   function abrirAcao(destino: string) {
     // Relatórios já existe; as outras telas entram conforme forem migradas.
+    if (destino === '/vendas') {
+      router.push('/vendas' as Href);
+      return;
+    }
     if (destino === '/relatorios') {
       router.push('/proprietario/relatorios' as Href);
       return;
