@@ -1,28 +1,25 @@
-# 🍕 Massa Mia — Sistema de Gestão de Pizzaria (Mobile & Web)
+# 🍕 Massa Mia — App de Gestão de Pizzaria
 
-**Do site em Next.js para um aplicativo mobile multiplataforma com Expo e React Native.** Projeto acadêmico da disciplina de **Web Mobile** que adapta e expande a gestão da pizzaria Massa Mia para smartphones (Android e iOS) e web, mantendo a integração com banco de dados na nuvem: o dono acompanha vendas, eventos e relatórios na palma da mão; o funcionário registra pedidos e agenda eventos de qualquer lugar.
+**Do site em Next.js para um aplicativo mobile com Expo e React Native.** Projeto acadêmico da disciplina de **Web Mobile**: o funcionário registra e corrige as vendas do salão pelo celular, e o proprietário acompanha as vendas e os indicadores do negócio — tudo salvo em um banco na nuvem (Back4App), com login de verdade.
 
 ![Expo](https://img.shields.io/badge/Expo-000020?style=for-the-badge&logo=expo&logoColor=white)
 ![React Native](https://img.shields.io/badge/React%20Native-61DAFB?style=for-the-badge&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Zustand](https://img.shields.io/badge/Zustand-443E38?style=for-the-badge)
 ![Back4App](https://img.shields.io/badge/Back4App-32A07A?style=for-the-badge&logo=back4app&logoColor=white)
 ![Licença MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-yellow?style=for-the-badge)
 
-➡️ **[Vídeo no YouTube](#-demonstração)** · **[Como rodar localmente](#-como-rodar-localmente)** · **[Versão Web anterior (Next.js)](https://massa-mia.vercel.app)**
+➡️ **[Demonstração](#-demonstração)** · **[Contas de teste](#-contas-de-teste)** · **[Como rodar localmente](#-como-rodar-localmente)** · **[Versão web anterior (Next.js)](https://massa-mia.vercel.app)**
 
 ## 🎬 Demonstração
 
-Navegação real pelo aplicativo mobile: tela de entrada, área do proprietário, registro de vendas e gerenciamento de eventos.
+| Acesso                                                   | Link                                                 |
+| -------------------------------------------------------- | ---------------------------------------------------- |
+| 📱 App publicado no Expo (QR Code — update over-the-air) | _PREENCHER: link do EAS Update_                      |
+| 📺 Vídeo no YouTube (até 4 min, com o CRUD de vendas)    | _PREENCHER: link do vídeo_                           |
+| 🌐 Versão web anterior (Next.js)                         | [massa-mia.vercel.app](https://massa-mia.vercel.app) |
 
-![Demonstração do Massa Mia Mobile](docs/demo.gif) <!-- [PLACEHOLDER: substituir pelo GIF do app mobile] -->
-
-⚡ _Gravação real do aplicativo rodando no emulador / Expo Go._
-
-| Acesso                                               | Link                                             |
-| ---------------------------------------------------- | ------------------------------------------------ |
-| 📱 Build / Expo Go / APK                             | _[PLACEHOLDER: link do Expo / EAS Build ou APK]_ |
-| 📺 Vídeo completo no YouTube (demonstração com CRUD) | _[PLACEHOLDER: link do vídeo no YouTube]_        |
-| 🌐 Versão Web original (Atividade anterior)          | _[link](https://massa-mia.vercel.app)_           |
+Para abrir o app publicado, instale o **Expo Go** no celular e leia o QR Code da página do link acima.
 
 ## 🔑 Contas de teste
 
@@ -37,80 +34,165 @@ Na tela inicial, toque em **Proprietário** ou **Funcionário** e entre com a co
 
 ## 🎯 O projeto
 
-O Massa Mia nasceu como um programa Java no terminal, evoluiu para um site em Next.js na atividade anterior e agora ganha sua **versão mobile com Expo (React Native)** para a disciplina de **Web Mobile**. O objetivo é resolver uma limitação da versão anterior (pensada apenas para desktop), permitindo que garçons, atendentes e o proprietário operem o sistema diretamente pelo celular, conectado ao seu próprio app no Back4App — um projeto novo, criado para a versão mobile, para o qual as classes e o Cloud Code da versão web foram portados.
+O Massa Mia nasceu como um programa Java no terminal, virou um site em Next.js na atividade anterior e agora ganha sua **versão mobile com Expo (React Native)**. O objetivo é resolver a principal limitação do site, pensado para computador: garçons, atendentes e o proprietário passam a usar o sistema direto pelo celular. O app usa um **projeto novo no Back4App**, para o qual as classes e o Cloud Code da versão web foram portados.
 
-| Versão Web Anterior 💻                       | Nova Versão Mobile (Expo) 📱                               |
-| -------------------------------------------- | ---------------------------------------------------------- |
-| Interface focada em telas grandes (desktop)  | Interface responsiva e nativa para Android, iOS e Web      |
-| Navegação via rotas web (Next.js App Router) | Navegação mobile nativa (Expo Router / Tabs / Stack)       |
-| Tabelas extensas com ordenação via URL       | Listas otimizadas para toque, cartões e filtros rápidos    |
-| Mesmo esquema de dados e regras de negócio  | Classes, dados e Cloud Code portados para um app novo no Back4App |
+| Versão web (atividade anterior) 💻              | Versão mobile (esta atividade) 📱                                     |
+| ----------------------------------------------- | --------------------------------------------------------------------- |
+| Next.js + Mantine, pensada para telas grandes   | Expo + React Native, pensada para o celular                           |
+| Login de demonstração com usuário e senha fixos | Login, cadastro e logout de verdade no Back4App, com perfis de acesso |
+| Tabelas com ordenação pela URL                  | Listas em cartões, com puxar para atualizar                           |
+| Server Actions do Next.js                       | Estado global com Zustand e chamadas à API REST do Parse              |
 
 ## ✨ Funcionalidades
 
-**Área do funcionário** — agilidade no atendimento do salão:
+**Acesso**
 
-- 🧾 **Registrar venda** — seleção rápida de cliente, data, forma de pagamento, status e itens do pedido, com **total calculado ao vivo** conforme os produtos são adicionados.
-- 📋 **Vendas** — consulta das vendas registradas em lista mobile, com opção para editar cada venda ou remover um lançamento errado.
-- 📅 **Agendar evento** — data, responsável, capacidade, valor do ingresso e **buffet opcional** (com consulta automática de **feriados nacionais** via BrasilAPI).
-- 🔄 **Eventos** — edição dos dados de cada evento, atualização rápida de status e exclusão com confirmação.
+- 🔐 **Login e logout** integrados ao Back4App, com a sessão salva no aparelho — reabrir o app não pede login de novo.
+- 📝 **Criar conta** de funcionário, com confirmação de senha.
+- 🛡️ **Rotas protegidas** — sem login, as telas internas voltam para o início; cada conta só entra na área do seu perfil.
 
-**Área do proprietário** — indicadores do negócio na palma da mão:
+**Área do funcionário**
 
-- 💰 **Vendas** — histórico completo de vendas com itens, status, total, filtros e edição.
-- 🎪 **Eventos** — acompanhamento de público, buffet, valores e status de cada evento.
-- 📊 **Relatórios** — os 9 indicadores gerenciais em cartões adaptados para tela mobile: faturamento, produtos mais consumidos e satisfação média.
+- 🧾 **Registrar venda** — cliente, data, forma de pagamento, status, avaliação (ou motivo do cancelamento) e itens do cardápio, com **total calculado ao vivo**.
+- 📋 **Vendas registradas** — lista em cartões com itens, status, total e avaliação em estrelas; cada venda pode ser **editada** ou **removida** (com confirmação).
 
-**Detalhes técnicos e experiência mobile:**
+**Área do proprietário**
 
-- ✅ **Validação em camadas** — validação nos formulários do app e validação rigorosa no servidor via Cloud Code (Back4App).
-- 🏷️ **Status em badges coloridas** — _Servido_, _Cancelado_, _Agendado_ e _Realizado_ com leitura visual imediata.
-- 🛡️ **Tratamento de estados e erros** — indicadores de carregamento (_loading_), estados vazios amigáveis e tratamento de falhas de conexão sem quebrar o app.
-- ♿ **Usabilidade e feedback** — alertas nativos de confirmação antes de exclusões e feedback visual claro em cada ação.
+- 💰 **Vendas** — consulta e edição das vendas do restaurante.
+- 📊 **Relatórios** — os 9 indicadores do negócio calculados no Cloud Code: faturamento, ticket médio, eventos com buffet, sabores mais servidos, receita e consumo por dia da semana e satisfação média.
+
+**Detalhes**
+
+- ✅ **Validação em camadas** — os formulários conferem os campos e o Cloud Code do Back4App confere de novo.
+- 🏷️ **Status em etiquetas coloridas** — _Servido_ e _Cancelado_ com leitura imediata.
+- 🛟 **Estados de tela** — carregando, lista vazia e erro com "tentar novamente": sem internet ou sem dados, o app avisa em vez de quebrar.
+
+## 🗺️ Requisitos da atividade
+
+| Status | Requisito                             | Onde                                                                                                                                                  |
+| ------ | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ✅     | Expo Router                           | `src/app/` — grupos `auth` e `(privado)` com layouts que protegem as rotas e rota dinâmica `vendas/[id]`                                              |
+| ✅     | Estado global                         | Zustand: `src/store/auth.ts` (sessão, salva com AsyncStorage) e `src/store/dados.ts` (vendas, produtos e relatórios)                                  |
+| ✅     | Home e telas da equipe                | Início, login, criar conta, painel do funcionário, painel do proprietário, vendas, registrar venda, editar venda e relatórios                         |
+| ✅     | Interação                             | Campos de texto, seletores, campo de data, botões, puxar para atualizar e diálogo de confirmação                                                      |
+| ✅     | CRUD completo de 1 entidade           | **Venda** (`Pedido`): criar em `funcionario/vendas/nova`, listar e remover em `vendas`, editar em `vendas/[id]`                                       |
+| ✅     | Exibição de mais 1 entidade           | **Produto**: o cardápio aparece no seletor de itens da venda                                                                                          |
+| ✅     | Relacionamento                        | **ItemProduto** liga `Pedido` e `Produto`: itens de cada venda na lista e nos formulários                                                             |
+| ✅     | Autenticação (login, logout, sign up) | `src/app/auth/` + `src/lib/auth.ts` (rotas `/login`, `/users` e `/logout` do Parse)                                                                   |
+| ✅     | Estilização                           | Kit de componentes próprio em `src/components/ui` e tema em `src/theme` (cores do site, fontes Fredoka e Nunito)                                      |
+| 🚧     | Tela Sobre                            | Não implementada                                                                                                                                      |
+| 🚧     | Eventos (agendar e listar)            | A lógica existe em `src/lib/backend.ts`, mas as telas não foram feitas; os cartões de eventos do painel avisam que a função ainda não está disponível |
 
 ## 🖼️ As telas
 
-| Entrada — "Quem vai entrar?"                                                      | Relatórios do proprietário                                                          |
-| --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| ![Tela inicial](docs/screenshots/inicio.png) <!-- [PLACEHOLDER: print mobile] --> | ![Relatórios](docs/screenshots/relatorios.png) <!-- [PLACEHOLDER: print mobile] --> |
-
-| Registrar venda — total ao vivo                                                               | Lista de vendas / eventos                                                       |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| ![Registrar venda](docs/screenshots/registrar-venda.png) <!-- [PLACEHOLDER: print mobile] --> | ![Listagem](docs/screenshots/listagem.png) <!-- [PLACEHOLDER: print mobile] --> |
+| Tela                        | Rota                       | Arquivo                                         |
+| --------------------------- | -------------------------- | ----------------------------------------------- |
+| Início — "Quem vai entrar?" | `/`                        | `src/app/index.tsx`                             |
+| Login                       | `/auth/login`              | `src/app/auth/login.tsx`                        |
+| Criar conta                 | `/auth/cadastro`           | `src/app/auth/cadastro.tsx`                     |
+| Painel do funcionário       | `/funcionario`             | `src/app/(privado)/funcionario/index.tsx`       |
+| Registrar venda             | `/funcionario/vendas/nova` | `src/app/(privado)/funcionario/vendas/nova.tsx` |
+| Painel do proprietário      | `/proprietario`            | `src/app/(privado)/proprietario/index.tsx`      |
+| Relatórios                  | `/proprietario/relatorios` | `src/app/(privado)/proprietario/relatorios.tsx` |
+| Vendas                      | `/vendas`                  | `src/app/(privado)/vendas/index.tsx`            |
+| Editar venda                | `/vendas/[id]`             | `src/app/(privado)/vendas/[id].tsx`             |
 
 ## 🧠 Arquitetura
 
-O aplicativo Expo se comunica com o Back4App por meio de uma camada de serviços isolada (`src/lib/parse.ts` para o transporte HTTP e `src/lib/backend.ts` para o CRUD das classes), utilizando variáveis de ambiente públicas do Expo (`EXPO_PUBLIC_*`) para configurar a conexão com a API REST do Parse.
+As telas não falam direto com o banco: elas usam os **stores do Zustand**, que chamam a camada de serviços em `src/lib`. Toda requisição passa por `src/lib/parse.ts`, que monta o `fetch` com as chaves públicas (`EXPO_PUBLIC_*`) e o token da sessão.
 
 ```mermaid
 flowchart LR
-    A["📱 App Mobile<br/>Expo + React Native"] -->|"REST API (fetch / Parse)<br/>criar · ler · atualizar · remover"| B["src/lib/parse.ts<br/>+ src/lib/backend.ts"]
-    B -->|"HTTPS + App Keys"| C["☁️ Back4App"]
-    C --> D["Cloud Code<br/>Validações e 9 relatórios"]
-    D --> E[("🗄️ Produto · Pedido<br/>Evento · ItemProduto")]
-    F["🇧🇷 BrasilAPI<br/>feriados nacionais"] -.->|"agendamento<br/>de eventos"| A
+    A["📱 Telas<br/>Expo Router"] -->|"ações e leituras"| S["🧠 Zustand<br/>store/auth · store/dados"]
+    S --> B["src/lib/auth.ts<br/>src/lib/backend.ts"]
+    B --> P["src/lib/parse.ts<br/>fetch + chaves + sessão"]
+    P -->|"API REST (HTTPS)"| C["☁️ Back4App"]
+    C --> D["Cloud Code<br/>validações e 9 relatórios"]
+    D --> E[("🗄️ _User · Produto · Pedido<br/>ItemProduto · Evento")]
 ```
+
+- **`store/auth.ts`** guarda o usuário logado e salva a sessão no aparelho; se o servidor recusar o token (sessão expirada), o app volta para o início.
+- **`store/dados.ts`** guarda vendas, cardápio e relatórios e busca a lista de novo depois de cada gravação, então a tela sempre mostra o que está no banco.
+- **Cloud Code** (`backend/main.js` e `backend/relatorios.js`) centraliza as regras: numeração automática das vendas, status e datas válidas, remoção em cascata dos itens de uma venda apagada e os 9 relatórios.
+
+## 🗄️ Modelo de dados
+
+| Classe        | O que guarda                                  | Destaques                                                 |
+| ------------- | --------------------------------------------- | --------------------------------------------------------- |
+| `_User`       | Contas de acesso                              | `papel` (`proprietario` ou `funcionario`) e `nome`        |
+| `Produto`     | Cardápio: pizzas e bebidas                    | Categoria, tamanho e preço                                |
+| `Pedido`      | Venda do salão                                | Número automático, status, avaliação e forma de pagamento |
+| `ItemProduto` | Item de uma venda (ou do buffet de um evento) | Ponteiro para o `Produto` e preço do momento da venda     |
+| `Evento`      | Eventos com buffet                            | Usado nos relatórios                                      |
+
+## 🛠️ Tecnologias
+
+| Camada         | Tecnologia                                                                                |
+| -------------- | ----------------------------------------------------------------------------------------- |
+| App            | **Expo SDK 58**, React Native 0.88 e React 19                                             |
+| Linguagem      | **TypeScript**                                                                            |
+| Navegação      | **Expo Router** — uma rota por arquivo em `src/app/`, com rotas tipadas                   |
+| Estado global  | **Zustand 5** + `persist` com AsyncStorage                                                |
+| Estilo         | `StyleSheet` + kit de componentes próprio; fontes Fredoka e Nunito (`@expo-google-fonts`) |
+| Banco e regras | **Back4App** (Parse Server): API REST + Cloud Code                                        |
+| Publicação     | **EAS Update** (atualização over-the-air, aberta pelo Expo Go)                            |
+
+## 🚀 Como rodar localmente
+
+1. **Instale as dependências**
+
+   ```bash
+   npm install
+   ```
+
+2. **Configure o Back4App** — crie o `.env.local` com as chaves (veja a seção abaixo).
+
+3. **Rode o app**
+
+   ```bash
+   npx expo start -c
+   ```
+
+   Leia o QR Code com o **Expo Go**. Se o celular estiver em outra rede, use `npm run goTunnel`.
 
 ## ☁️ Configurando o Back4App
 
-O app usa um **app novo** no Back4App (o banco da versão web não é reaproveitado). Para rodar localmente:
+O app usa um **app próprio** no Back4App (o banco da versão web não é reaproveitado).
 
 1. **Chaves de acesso** — copie o `.env.example` para `.env.local` e preencha com as chaves do app no Back4App (_App Settings › Security & Keys_):
 
-```env
-EXPO_PUBLIC_PARSE_SERVER_URL=https://parseapi.back4app.com
-EXPO_PUBLIC_PARSE_APP_ID=sua_application_id
-EXPO_PUBLIC_PARSE_JS_KEY=sua_javascript_key
-```
+   ```env
+   EXPO_PUBLIC_PARSE_SERVER_URL=https://parseapi.back4app.com
+   EXPO_PUBLIC_PARSE_APP_ID=sua_application_id
+   EXPO_PUBLIC_PARSE_JS_KEY=sua_javascript_key
+   ```
 
-O prefixo `EXPO_PUBLIC_` é obrigatório: sem ele o Expo não leva a variável para o app. Use só as chaves públicas (Application ID e JavaScript Key) — a **Master Key nunca** entra no app.
+   O prefixo `EXPO_PUBLIC_` é obrigatório: sem ele o Expo não leva a variável para o app. Use só as chaves públicas (Application ID e JavaScript Key) — a **Master Key nunca** entra no app.
 
-2. **Reinicie o Expo** limpando o cache, para ele ler as variáveis novas:
+2. **Reinicie o Expo** limpando o cache, para ele ler as variáveis novas: `npx expo start -c`.
 
-```bash
-npx expo start -c
-```
+3. **Cloud Code e dados de exemplo** — publique `backend/main.js` e `backend/relatorios.js` no Cloud Code e, se quiser dados de exemplo (15 produtos, 160 pedidos e 40 eventos), rode `node backend/semear.js`. O passo a passo está em [`backend/README.md`](backend/README.md).
 
-3. **Conta de proprietário** — o cadastro pelo app sempre cria funcionário. Para ter um proprietário, abra a classe `_User` no Back4App (_Database › Browser_), crie a coluna `papel` (tipo **String**) e preencha `proprietario` (tudo minúsculo e sem acento) no usuário desejado. Ou rode `node backend/finalizar-back4app.js` para criar as colunas e marcar a conta automaticamente — veja `backend/README.md`.
-4. **Coluna `nome`** — se o cadastro der erro de permissão (`addField`), crie em `_User` a coluna `nome` (tipo **String**).
-5. **Publicação** — o `eas update` grava as chaves no app publicado, então o `.env.local` precisa existir na máquina de quem publica.
+4. **Conta de proprietário** — o cadastro pelo app sempre cria funcionário. Para ter um proprietário, rode `node backend/finalizar-back4app.js`, que cria as colunas `papel` e `nome` em `_User` e marca a conta `proprietario`. Alternativa manual: _Database › Browser › `_User`_, crie a coluna `papel` (tipo **String**) e preencha `proprietario` (tudo minúsculo e sem acento).
+
+5. **Coluna `nome`** — se o cadastro der erro de permissão (`addField`), crie em `_User` a coluna `nome` (tipo **String**).
+
+6. **Publicação** — o `eas update` grava as chaves no app publicado, então o `.env.local` precisa existir na máquina de quem publica.
+
+## 👥 Equipe
+
+| Nome                                   | RA     | GitHub                                              |
+| -------------------------------------- | ------ | --------------------------------------------------- |
+| Camila Danielle Ramos Torquato         | 854556 | [camilatorquato](https://github.com/camilatorquato) |
+| Heitor Farias Santos                   | 853409 | [heitorfariass](https://github.com/heitorfariass)   |
+| Maria Clara Ribeiro Neves de A. Angelo | 854922 | [mclararn16](https://github.com/mclararn16)         |
+| Nina Lira Henriques de Araújo          | 854887 | [ninalira](https://github.com/ninalira)             |
+| Rielly Luiza Duarte da Silva           | 854571 | [rluizaduarte](https://github.com/rluizaduarte)     |
+
+## 📄 Licença
+
+Este projeto está sob a licença [MIT](LICENSE) — sinta-se livre para estudar, reproduzir e adaptar.
+
+---
+
+Feito com 🍕 por estudantes que acreditam que software bom é software que resolve o problema de verdade.
