@@ -9,9 +9,7 @@ import type { Papel, Usuario } from "@/lib/types";
 
 interface AuthState {
   usuario: Usuario | null;
-  /** true depois de ler a sessão salva no aparelho (use para segurar a splash). */
   hidratado: boolean;
-  /** true enquanto uma chamada de login/cadastro está em andamento */
   carregando: boolean;
   erro: string | null;
 

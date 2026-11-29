@@ -19,16 +19,11 @@ export type ButtonProps = {
   size?: ButtonSize;
   disabled?: boolean;
   loading?: boolean;
-  /** Ocupa a largura toda (padrão). Use `false` em linhas de botões. */
   fullWidth?: boolean;
   style?: StyleProp<ViewStyle>;
   accessibilityHint?: string;
 };
 
-/**
- * Botão do kit: primary (ação principal), danger (remover/cancelar)
- * e outline (ação secundária). Mostra spinner quando `loading`.
- */
 export function Button({
   label,
   onPress,

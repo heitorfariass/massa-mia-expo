@@ -8,13 +8,10 @@ import { TextField } from './TextField';
 
 export type DateFieldProps = {
   label?: string;
-  /** Data no formato do backend (AAAA-MM-DD). */
   value?: string;
-  /** Recebe AAAA-MM-DD quando a data é válida, ou '' enquanto incompleta. */
   onChange?: (isoDate: string) => void;
   error?: string;
   hint?: string;
-  /** Aviso abaixo do campo (ex.: "Feriado de Tiradentes"). */
   notice?: string;
   required?: boolean;
   disabled?: boolean;
@@ -22,11 +19,6 @@ export type DateFieldProps = {
   containerStyle?: StyleProp<ViewStyle>;
 };
 
-/**
- * Porte do `CampoData` do site: máscara DD/MM/AAAA + validação de data real
- * e espaço para o aviso de feriado vindo da BrasilAPI.
- * Funciona no Android, iOS e web sem picker nativo.
- */
 export function DateField({
   label = 'Data',
   value,
@@ -43,7 +35,6 @@ export function DateField({
   const [touched, setTouched] = useState(false);
   const lastEmitted = useRef<string | null>(null);
 
-  // Só sobrescreve o que a pessoa digitou quando o valor vem de fora.
   useEffect(() => {
     const next = value ?? '';
     if (next === lastEmitted.current) return;

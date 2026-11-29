@@ -10,18 +10,12 @@ export type ConfirmDialogProps = {
   message?: string;
   confirmLabel?: string;
   cancelLabel?: string;
-  /** Deixa o botão de confirmar vermelho (exclusões). */
   destructive?: boolean;
-  /** Desabilita os botões e mostra "Removendo…" enquanto a API responde. */
   loading?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 };
 
-/**
- * Porte do `BotaoRemover`: pergunta antes de apagar uma venda ou evento.
- * Substitui o `window.confirm` do site por um modal nativo.
- */
 export function ConfirmDialog({
   visible,
   title,

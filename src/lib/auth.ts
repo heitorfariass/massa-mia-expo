@@ -1,5 +1,3 @@
-// Autenticação integrada ao Back4App (usuários do Parse: /login, /users, /logout).
-
 import { ParseError, pedir } from './parse';
 import type { Papel, Usuario } from './types';
 
@@ -18,14 +16,11 @@ function paraUsuario(u: UsuarioParse): Usuario {
     username: u.username,
     email: u.email ?? '',
     nome: u.nome ?? u.username,
-    // Quem não tem papel definido é funcionário. O proprietário é marcado
-    // direto no Dashboard do Back4App (campo `papel` = "proprietario").
     papel: u.papel === 'proprietario' ? 'proprietario' : 'funcionario',
     sessionToken: u.sessionToken,
   };
 }
 
-// Códigos do Parse -> mensagens para a tela
 function traduzir(erro: unknown): Error {
   if (!(erro instanceof ParseError)) return erro as Error;
   switch (erro.codigo) {
@@ -64,7 +59,6 @@ export interface DadosCadastro {
   password: string;
 }
 
-/** Cria a conta e já devolve o usuário logado. Toda conta nova é "funcionario". */
 export async function cadastrar(dados: DadosCadastro): Promise<Usuario> {
   const { nome, email, username, password } = dados;
   if (!nome.trim() || !username.trim() || !email.trim()) throw new ParseError('Preencha todos os campos.');
@@ -88,16 +82,13 @@ export async function cadastrar(dados: DadosCadastro): Promise<Usuario> {
   }
 }
 
-/** Encerra a sessão no servidor (falhas de rede são ignoradas: o app sai de qualquer jeito). */
 export async function sair(): Promise<void> {
   try {
     await pedir('/logout', 'POST', {});
   } catch {
-    // sessão já inválida ou sem internet
   }
 }
 
-/** Confere no servidor se o token salvo ainda vale e traz os dados atualizados. */
 export async function buscarUsuarioAtual(sessionToken: string): Promise<Usuario> {
   const u = await pedir<Omit<UsuarioParse, 'sessionToken'>>('/users/me');
   return paraUsuario({ ...u, sessionToken });

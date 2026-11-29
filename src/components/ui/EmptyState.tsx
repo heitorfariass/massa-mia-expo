@@ -8,14 +8,12 @@ import { Button } from './Button';
 export type EmptyStateProps = {
   title: string;
   description?: string;
-  /** Emoji ou elemento decorativo. */
   icon?: ReactNode;
   actionLabel?: string;
   onAction?: () => void;
   style?: StyleProp<ViewStyle>;
 };
 
-/** Estado vazio amigável para listas (vendas, eventos, produtos). */
 export function EmptyState({
   title,
   description,

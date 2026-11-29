@@ -1,14 +1,9 @@
-// API externa: BrasilAPI (feriados nacionais). Não precisa de chave.
-// Se a API falhar, devolve null e o formulário segue normal.
-
 import { dataValida } from './format';
 
 type Feriado = { date: string; name: string };
 
-// A lista do ano muda pouco: cache em memória por ano.
 const cache = new Map<string, Feriado[]>();
 
-/** "2026-12-25" -> "Natal" (ou null se não for feriado / a API falhar) */
 export async function buscarFeriado(data: string): Promise<string | null> {
   if (!dataValida(data)) return null;
   try {

@@ -25,10 +25,6 @@ const palettes = {
   success: { background: colors.successLight, border: colors.success, text: colors.success },
 } as const;
 
-/**
- * Mensagem de estado: erro, lista vazia, carregando ou sucesso.
- * Use dentro de cartões e formulários no lugar de `alert()`.
- */
 export function AlertMessage({
   variant = 'error',
   message,

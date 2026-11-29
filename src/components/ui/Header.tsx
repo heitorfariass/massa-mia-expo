@@ -12,28 +12,16 @@ import {
 import { colors, fontFamily, fontSize, logo, radius, spacing } from '@/theme';
 
 export type HeaderProps = {
-  /** Área do sistema, ex.: "Funcionário" ou "Proprietário". */
   area?: string;
-  /** Rota do painel da área (usada no breadcrumb e no voltar). */
   painel?: Href;
-  /** Página atual, ex.: "Vendas". */
   pagina?: string;
-  /** Se informado, mostra o atalho "Sair". */
   onLogout?: () => void;
-  /** Ação customizada do voltar; o padrão volta na navegação. */
   onBack?: () => void;
-  /** Esconde o breadcrumb quando a tela já tem título próprio. */
   showBreadcrumb?: boolean;
   style?: StyleProp<ViewStyle>;
-  /** Cabeçalho compacto dos painéis principais. */
   variant?: 'default' | 'painel';
 };
 
-/**
- * Barra superior das telas internas: fundo amarelo, logo centralizada,
- * seta de voltar à esquerda e caminho "Área › Página" sob a logo.
- * A variante `painel` é a barra compacta usada nos painéis principais.
- */
 export function Header({
   area,
   painel,
@@ -131,7 +119,6 @@ const styles = StyleSheet.create({
   panelLogout: { borderColor: colors.primary, borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
   panelLogoutText: { color: colors.primary, fontFamily: fontFamily.bodyBold, fontSize: fontSize.sm },
 
-  // Barra amarela com a logo centralizada.
   header: {
     flexDirection: 'row',
     alignItems: 'center',

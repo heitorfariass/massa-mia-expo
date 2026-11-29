@@ -1,5 +1,3 @@
-// Relatórios do Massa Mia como Cloud Functions.
-
 const NOMES_DIA = ['', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sab', 'Dom'];
 
 
@@ -14,7 +12,6 @@ function valorItens(itens) {
   return soma;
 }
 
-// Lê as três classes e monta listas simples
 async function carregarDados() {
   const opcoes = { useMasterKey: true };
   const listaPedidos = await new Parse.Query('Pedido').ascending('numPedido').limit(1000).find(opcoes);
@@ -35,16 +32,14 @@ async function carregarDados() {
     };
   }
 
-  // Cada item vai para a lista do seu pedido ou do buffet do seu evento.
   for (const i of listaItens) {
     const produto = i.get('produto');
     const categoria = produto.get('categoria');
     const item = {
-      // "Pizza Calabresa (G)"
       descricao: (categoria === 'PIZZA' ? 'Pizza ' : 'Bebida ') + produto.get('nome') + ' (' + produto.get('tamanho') + ')',
       sabor: categoria === 'PIZZA' ? produto.get('nome') : null,
       quantidade: i.get('quantidade'),
-      preco: i.get('precoUnitario'), // no Java, o preço vem do produto do item
+      preco: i.get('precoUnitario'),
     };
     const pedido = i.get('pedido');
     const evento = i.get('evento');
@@ -55,7 +50,6 @@ async function carregarDados() {
   return { pedidos: Object.values(pedidos), eventos: Object.values(eventos) };
 }
 
-// Soma quantidades por chave
 function somar(mapa, chave, quantidade) {
   mapa[chave] = (mapa[chave] || 0) + quantidade;
 }
@@ -67,7 +61,6 @@ function maiores(mapa) {
   return { produtos: chaves.filter((k) => mapa[k] === maior), quantidade: maior };
 }
 
-// Média das avaliações
 function mediaAvaliacoes(avaliacoes) {
   const validas = avaliacoes.filter((a) => a > 0);
   if (validas.length === 0) return 0;
@@ -75,17 +68,14 @@ function mediaAvaliacoes(avaliacoes) {
   return arred2(Math.min(Math.max(media, 1), 5));
 }
 
-// Pergunta 1: ticket médio do salão, dos buffets de eventos realizados e combinado.
 Parse.Cloud.define('pergunta1', async () => {
   const { pedidos, eventos } = await carregarDados();
   const salao = pedidos.filter((p) => p.status === 'SERVIDO').map((p) => valorItens(p.itens));
-  // Igual ao Java: só evento REALIZADO e com buffet > 0
   const buffets = eventos.filter((e) => e.status === 'REALIZADO').map((e) => valorItens(e.buffet)).filter((v) => v > 0);
   const media = (lista) => (lista.length === 0 ? 0 : arred2(lista.reduce((s, v) => s + v, 0) / lista.length));
   return { salao: media(salao), eventos: media(buffets), combinado: media(salao.concat(buffets)) };
 });
 
-// Pergunta 2: produto mais consumido no salão, nos eventos e no combinado, em cada dia.
 Parse.Cloud.define('pergunta2', async () => {
   const { pedidos, eventos } = await carregarDados();
   const dias = [];
@@ -113,7 +103,6 @@ Parse.Cloud.define('pergunta2', async () => {
   return dias;
 });
 
-// Pergunta 3: os três sabores de pizza mais servidos somando salão e eventos.
 Parse.Cloud.define('pergunta3', async () => {
   const { pedidos, eventos } = await carregarDados();
   const contagem = {};
@@ -122,7 +111,7 @@ Parse.Cloud.define('pergunta3', async () => {
     for (const item of p.itens) if (item.sabor) somar(contagem, item.sabor, item.quantidade);
   }
   for (const e of eventos) {
-    if (e.status === 'CANCELADO') continue; // Igual ao Java: AGENDADO entra
+    if (e.status === 'CANCELADO') continue;
     for (const item of e.buffet) if (item.sabor) somar(contagem, item.sabor, item.quantidade);
   }
   return Object.entries(contagem)
@@ -131,7 +120,6 @@ Parse.Cloud.define('pergunta3', async () => {
     .map(([sabor, quantidade]) => ({ sabor, quantidade }));
 });
 
-// Pergunta 4: entre os eventos realizados, quantos contrataram buffet e a receita média.
 Parse.Cloud.define('pergunta4', async () => {
   const { eventos } = await carregarDados();
   const realizados = eventos.filter((e) => e.status === 'REALIZADO');
@@ -147,10 +135,8 @@ Parse.Cloud.define('pergunta4', async () => {
   };
 });
 
-// Pergunta 5: faturamento do salão nos dias da semana em que houve evento.
 Parse.Cloud.define('pergunta5', async () => {
   const { pedidos, eventos } = await carregarDados();
-  // Igual ao Java: evento de qualquer status marca o dia
   const diasComEvento = new Set(eventos.map((e) => e.diaSemana));
   const vendas = pedidos.filter((p) => p.status === 'SERVIDO' && diasComEvento.has(p.diaSemana));
   return {
@@ -159,7 +145,6 @@ Parse.Cloud.define('pergunta5', async () => {
   };
 });
 
-// Pergunta 6: satisfação média do salão, dos eventos e combinada.
 Parse.Cloud.define('pergunta6', async () => {
   const { pedidos, eventos } = await carregarDados();
   const notasSalao = pedidos.filter((p) => p.status === 'SERVIDO').map((p) => p.avaliacao);
@@ -171,7 +156,6 @@ Parse.Cloud.define('pergunta6', async () => {
   };
 });
 
-// Pergunta 7: evento com a maior receita de buffet.
 Parse.Cloud.define('pergunta7', async () => {
   const { eventos } = await carregarDados();
   let destaque = null;
@@ -191,7 +175,6 @@ Parse.Cloud.define('pergunta7', async () => {
   };
 });
 
-// Pergunta 8: receita combinada por dia e a divisão entre salão e eventos.
 Parse.Cloud.define('pergunta8', async () => {
   const { pedidos, eventos } = await carregarDados();
   const dias = [];
@@ -216,12 +199,10 @@ Parse.Cloud.define('pergunta8', async () => {
   return dias;
 });
 
-// Pergunta 9: faturamento total somando salão e eventos.
 Parse.Cloud.define('pergunta9', async () => {
   const { pedidos, eventos } = await carregarDados();
   const servidos = pedidos.filter((p) => p.status === 'SERVIDO');
   const receitaSalao = servidos.reduce((s, p) => s + valorItens(p.itens), 0);
-  // Igual ao Java: soma ingressos + buffet de TODOS os eventos, até cancelados
   const receitaEventos = eventos.reduce((s, e) => s + e.precoIngresso * e.ingressosVendidos + valorItens(e.buffet), 0);
   return {
     receitaSalao: arred2(receitaSalao),

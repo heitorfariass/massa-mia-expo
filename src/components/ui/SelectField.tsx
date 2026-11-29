@@ -20,7 +20,6 @@ export type SelectOption = {
 
 export type SelectFieldProps = {
   label?: string;
-  /** Valor selecionado (null = nada escolhido). */
   value: string | null;
   options: SelectOption[];
   onChange: (value: string) => void;
@@ -29,18 +28,11 @@ export type SelectFieldProps = {
   hint?: string;
   required?: boolean;
   disabled?: boolean;
-  /** Texto quando não há opções (ex.: nenhum produto cadastrado). */
   emptyMessage?: string;
-  /** Título da lista; usa o `label` por padrão. */
   title?: string;
   containerStyle?: StyleProp<ViewStyle>;
 };
 
-/**
- * Select do kit: abre uma lista em modal (funciona no Android, iOS e web,
- * sem depender de um picker nativo). Usado em forma de pagamento,
- * status, produto do buffet etc.
- */
 export function SelectField({
   label,
   value,

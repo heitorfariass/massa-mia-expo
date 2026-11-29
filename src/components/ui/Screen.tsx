@@ -15,25 +15,16 @@ import { colors, spacing } from '@/theme';
 
 export type ScreenProps = {
   children: ReactNode;
-  /** Cabeçalho fixo (normalmente `<Header />`), fora da área rolável. */
   header?: ReactNode;
-  /** `true` (padrão) = conteúdo rolável; use `false` em telas com FlatList. */
   scroll?: boolean;
-  /** Padding horizontal/padrão do conteúdo. */
   padded?: boolean;
   style?: StyleProp<ViewStyle>;
   contentContainerStyle?: StyleProp<ViewStyle>;
-  /** Pull-to-refresh (telas de lista). */
   refreshing?: boolean;
   onRefresh?: () => void;
   edges?: Edge[];
 };
 
-/**
- * Base de todas as telas: SafeArea + teclado + scroll.
- * A barra de status fica a cargo do `edges` (padrão top/left/right,
- * deixando o rodapé livre para abas).
- */
 export function Screen({
   children,
   header,

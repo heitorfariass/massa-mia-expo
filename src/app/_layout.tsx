@@ -14,7 +14,6 @@ export default function RootLayout() {
     if (loaded || error) SplashScreen.hideAsync();
   }, [loaded, error]);
 
-  // Segura a splash até as fontes (Fredoka/Nunito) carregarem.
   if (!loaded && !error) return null;
 
   return (

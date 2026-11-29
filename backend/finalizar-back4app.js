@@ -1,13 +1,3 @@
-// Finaliza a configuração do app novo no Back4App:
-//   1. cria as colunas `papel` e `nome` na classe _User;
-//   2. marca a conta "proprietario" com papel = proprietario;
-//   3. confere o resultado.
-//
-// Precisa da Master Key em ../.env.seed.local (arquivo ignorado pelo git):
-//   PARSE_MASTER_KEY=sua_master_key
-//
-// Uso: node backend/finalizar-back4app.js
-
 require('./chaves.js');
 
 const SERVIDOR = (process.env.PARSE_SERVER_URL || 'https://parseapi.back4app.com').replace(/\/+$/, '');
@@ -50,7 +40,6 @@ async function criarColunaSeFaltar(campo) {
     });
     console.log(`- coluna ${campo}: criada`);
   } catch (erro) {
-    // 255 = já existe
     if (erro.codigo === 255) console.log(`- coluna ${campo}: já existia`);
     else throw erro;
   }

@@ -14,15 +14,12 @@ export type CardProps = {
   children: ReactNode;
   title?: string;
   subtitle?: string;
-  /** Conteúdo fixo no rodapé (totais, ações). */
   footer?: ReactNode;
-  /** Torna o cartão tocável (listas). */
   onPress?: () => void;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
 };
 
-/** Cartão branco com sombra leve, usado em listas e resumos. */
 export function Card({
   children,
   title,

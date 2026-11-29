@@ -7,19 +7,13 @@ export type ItemRowProps = {
   produto: string;
   quantidade: number;
   subtotal: number;
-  /** Preço unitário, exibido em “2 × R$ 30,00”. */
   precoUnitario?: number;
   onRemove?: () => void;
   onPress?: () => void;
   removeLabel?: string;
-  /** Texto extra abaixo do produto (ex.: observação). */
   detalhe?: string;
 };
 
-/**
- * Linha de item reutilizada pelo buffet do evento (`ItensBuffet`) e pelo
- * formulário de venda: produto, quantidade, subtotal e remover.
- */
 export function ItemRow({
   produto,
   quantidade,

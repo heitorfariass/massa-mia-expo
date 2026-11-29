@@ -26,7 +26,6 @@ import { useAuth } from '@/store/auth';
 import { useDados } from '@/store/dados';
 import { colors, fontFamily, fontSize, radius, spacing } from '@/theme';
 
-/** A página para de crescer em tablets e na web, como as outras telas. */
 const LARGURA_MAXIMA = 720;
 
 const OPCOES_PAGAMENTO = FORMAS_PAGAMENTO.map((valor) => ({ value: valor, label: NOMES[valor] }));
@@ -38,7 +37,6 @@ const OPCOES_AVALIACAO = [5, 4, 3, 2, 1].map((nota) => ({
 
 type Mensagem = { tipo: 'success' | 'error'; texto: string };
 
-/** Título da tela: etiqueta, nome e explicação. */
 function Titulo() {
   return (
     <View style={styles.heading}>
@@ -52,7 +50,6 @@ function Titulo() {
 export default function RegistrarVendaScreen() {
   const usuario = useAuth((state) => state.usuario);
 
-  // Cardápio vindo do store (listarProdutos no Back4App).
   const produtos = useDados((state) => state.produtos);
   const carregandoProdutos = useDados((state) => state.carregando.produtos);
   const erroProdutos = useDados((state) => state.erros.produtos);
@@ -70,7 +67,6 @@ export default function RegistrarVendaScreen() {
   const [quantidade, setQuantidade] = useState('1');
   const [mensagem, setMensagem] = useState<Mensagem | null>(null);
   const [enviando, setEnviando] = useState(false);
-  // Muda a cada venda salva para limpar o campo de data (DateField guarda o próprio texto).
   const [formKey, setFormKey] = useState(0);
 
   useEffect(() => {
@@ -82,7 +78,6 @@ export default function RegistrarVendaScreen() {
   const header = <Header area="Funcionário" painel="/funcionario" pagina="Registrar venda" />;
   const recarregar = () => void carregarProdutos();
 
-  // Sem cardápio ainda: carregando ou erro com opção de tentar de novo.
   if (produtos.length === 0) {
     return (
       <Screen header={header} refreshing={carregandoProdutos} onRefresh={recarregar}>
@@ -139,7 +134,6 @@ export default function RegistrarVendaScreen() {
       return;
     }
     setMensagem(null);
-    // Produto repetido soma na mesma linha.
     setItens((atuais) =>
       atuais.some((item) => item.produtoId === produtoId)
         ? atuais.map((item) =>
@@ -315,7 +309,6 @@ export default function RegistrarVendaScreen() {
 }
 
 const styles = StyleSheet.create({
-  // Página centralizada, com largura máxima em tablet e web.
   page: {
     width: '100%',
     maxWidth: LARGURA_MAXIMA,

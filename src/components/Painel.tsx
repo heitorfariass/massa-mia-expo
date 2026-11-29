@@ -27,7 +27,6 @@ export function Painel({ papel, acoes }: PainelProps) {
     router.replace("/");
   }
   function abrirAcao(destino: string) {
-    // Relatórios já existe; as outras telas entram conforme forem migradas.
     if (destino === '/relatorios') {
       router.push('/proprietario/relatorios' as Href);
       return;

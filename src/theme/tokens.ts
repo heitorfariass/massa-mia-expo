@@ -1,12 +1,3 @@
-/**
- * Tokens visuais do Massa Mia — porte do `theme.js` da versão Next.js.
- *
- * O Mantine não existe no React Native, então as escalas de cor do
- * `createTheme` viram constantes aqui. O Mantine usa o tom 6 como cor
- * principal no tema claro, por isso `colors.primary` é `massaAzul[6]`.
- */
-
-/** Escalas completas (tom 0 = mais claro, tom 9 = mais escuro). */
 export const massaAzul = [
   '#eef2fa',
   '#dbe4f4',
@@ -51,17 +42,14 @@ export const colors = {
   massaVermelho,
   massaAmarelo,
 
-  /** Ação principal (botões, links, foco). */
   primary: massaAzul[6],
   primaryDark: massaAzul[7],
   primaryLight: massaAzul[0],
 
-  /** Ação destrutiva (remover, cancelar). */
   danger: massaVermelho[6],
   dangerDark: massaVermelho[7],
   dangerLight: massaVermelho[0],
 
-  /** Destaques e avisos. */
   accent: massaAmarelo[6],
   accentDark: massaAmarelo[9],
   accentLight: massaAmarelo[0],
@@ -83,7 +71,6 @@ export const colors = {
   disabled: '#e8ecf4',
 } as const;
 
-/** Cores das etiquetas de status usadas em vendas e eventos. */
 export const statusColors = {
   Servido: { background: colors.successLight, text: colors.success },
   Cancelado: { background: colors.dangerLight, text: colors.danger },
@@ -93,7 +80,6 @@ export const statusColors = {
 
 export type StatusType = keyof typeof statusColors;
 
-/** Espaçamentos (base 4). */
 export const spacing = {
   xs: 4,
   sm: 8,
@@ -104,7 +90,6 @@ export const spacing = {
   xxxl: 48,
 } as const;
 
-/** Raios de borda. */
 export const radius = {
   sm: 8,
   md: 12,
@@ -113,7 +98,6 @@ export const radius = {
   pill: 999,
 } as const;
 
-/** Tamanhos de fonte. */
 export const fontSize = {
   xs: 12,
   sm: 14,
@@ -123,10 +107,6 @@ export const fontSize = {
   xxl: 30,
 } as const;
 
-/**
- * Famílias carregadas pelo `useMassaFonts`.
- * Fredoka = títulos (display), Nunito = textos (corpo).
- */
 export const fontFamily = {
   display: 'Fredoka_600SemiBold',
   displayRegular: 'Fredoka_400Regular',
@@ -136,7 +116,6 @@ export const fontFamily = {
   bodyBold: 'Nunito_700Bold',
 } as const;
 
-/** Sombra padrão dos cartões, com `elevation` para o Android. */
 export const cardShadow = {
   shadowColor: massaAzul[9],
   shadowOffset: { width: 0, height: 4 },

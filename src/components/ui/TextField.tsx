@@ -15,7 +15,6 @@ import { colors, fontFamily, fontSize, radius, spacing } from '@/theme';
 
 export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   label?: string;
-  /** Mensagem de erro; deixa a borda vermelha e substitui a dica. */
   error?: string;
   hint?: string;
   required?: boolean;
@@ -23,7 +22,6 @@ export type TextFieldProps = Omit<TextInputProps, 'style'> & {
   style?: StyleProp<TextStyle>;
 };
 
-/** Campo de texto com rótulo, foco, dica e mensagem de erro. */
 export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function TextField(
   {
     label,

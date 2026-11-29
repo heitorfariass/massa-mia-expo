@@ -1,7 +1,3 @@
-// Popula o Back4App com os dados de exemplo do Massa Mia.
-// Tradução do carregarDadosExemplo() do Main.java
-
-// 1. Endereço e chaves do Back4App 
 const SERVIDOR = (
  process.env.PARSE_SERVER_URL ||
  process.env.NEXT_PUBLIC_PARSE_URL ||
@@ -24,19 +20,17 @@ const PAGAMENTOS = ['PIX', 'DINHEIRO', 'CARTAO'];
 const RESPONSAVEIS = ['Marina Costa', 'Rafael Teixeira', 'Juliana Freitas', 'Lucas Barbosa', 'Paula Ribeiro'];
 const PRIMEIRA_SEGUNDA = '2026-03-02';
 
-// Soma dias a uma data "AAAA-MM-DD" 
 function somarDias(data, dias) {
   const d = new Date(data + 'T12:00:00Z');
   d.setUTCDate(d.getUTCDate() + dias);
   return d.toISOString().slice(0, 10);
 }
 
-const produtos = {}; // cardápio
+const produtos = {};
 const pedidos = [];
 const eventos = [];
 const itens = [];
 
-// Devolve o Produto do cardápio; cria na primeira vez que aparece.
 function buscarProduto(categoria, nome, tamanho) {
   const chave = categoria + nome + tamanho;
   if (!produtos[chave]) {
@@ -45,17 +39,14 @@ function buscarProduto(categoria, nome, tamanho) {
   return produtos[chave];
 }
 
-// Cria um item (pizza ou bebida) ligado a um pedido ou a um evento.
 function criarItem(produto, quantidade, precoUnitario, classeDono, dono) {
   itens.push({ produto, quantidade, precoUnitario, classeDono, dono });
 }
 
-// 2. Montar os 160 pedidos 
 for (let id = 1; id <= 160; id++) {
   const pedido = {
     numPedido: id,
     diaSemana: ((id - 1) % 7) + 1,
-    // Um pedido por dia a partir de uma segunda
     data: somarDias(PRIMEIRA_SEGUNDA, id - 1),
     cliente: CLIENTES[id % 10],
     formaPagamento: PAGAMENTOS[id % 3],
@@ -83,7 +74,6 @@ for (let id = 1; id <= 160; id++) {
   pedidos.push(pedido);
 }
 
-// 3. Montar os 40 eventos 
 for (let id = 1; id <= 40; id++) {
   const capacidade = 60 + (id % 6) * 15;
   const evento = {
@@ -91,7 +81,6 @@ for (let id = 1; id <= 40; id++) {
     nome: 'Evento Modelo ' + id,
     tipo: TIPOS_EVENTO[id % 6],
     diaSemana: ((id + 1) % 7) + 1,
-    // Um evento por semana; (id + 1) % 7 dias depois da segunda cai no diaSemana acima
     data: somarDias(PRIMEIRA_SEGUNDA, 7 * (id - 1) + ((id + 1) % 7)),
     responsavel: RESPONSAVEIS[id % 5],
     capacidade,
@@ -126,9 +115,6 @@ for (let id = 1; id <= 40; id++) {
   eventos.push(evento);
 }
 
-// 4. Conversar com o Back4App
-
-// Faz uma chamada HTTP e devolve a resposta em JSON. se o Back4App recusar, lança erro.
 async function chamar(metodo, caminho, corpo) {
   const resposta = await fetch(SERVIDOR + caminho, {
     method: metodo,
@@ -140,7 +126,6 @@ async function chamar(metodo, caminho, corpo) {
   return json;
 }
 
-// Grava a lista de 50 em 50 (limite do Back4App por chamada) e anota o objectId de cada um.
 async function salvarTodos(classe, lista, montarCorpo) {
   const prefixo = new URL(SERVIDOR).pathname.replace(/\/$/, '');
   for (let i = 0; i < lista.length; i += 50) {
@@ -158,20 +143,17 @@ async function salvarTodos(classe, lista, montarCorpo) {
   }
 }
 
-// Um "ponteiro" 
 function ponteiro(classe, obj) {
   return { __type: 'Pointer', className: classe, objectId: obj.objectId };
 }
 
 async function gravar() {
-  // Proteção: se já existem pedidos, não grava de novo (evita dados duplicados).
   const contagem = await chamar('GET', '/classes/Pedido?count=1&limit=0');
   if (contagem.count > 0) {
     console.log('O Back4App já tem dados. Nada foi gravado.');
     return;
   }
 
-  // Ordem 
   await salvarTodos('Produto', Object.values(produtos));
   await salvarTodos('Pedido', pedidos);
   await salvarTodos('Evento', eventos);

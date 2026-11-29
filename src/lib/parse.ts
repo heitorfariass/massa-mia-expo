@@ -1,13 +1,7 @@
-// Cliente HTTP do Back4App (Parse REST API). Toda conversa do app com o banco
-// passa por aqui. As chaves vêm do .env.local (EXPO_PUBLIC_*): são as chaves
-// públicas do cliente (App ID e JavaScript Key). A Master Key NUNCA entra no app.
-
-// O Expo só troca process.env.EXPO_PUBLIC_X quando o nome aparece escrito por inteiro.
 const SERVIDOR = (process.env.EXPO_PUBLIC_PARSE_SERVER_URL || 'https://parseapi.back4app.com').replace(/\/$/, '');
 const APP_ID = process.env.EXPO_PUBLIC_PARSE_APP_ID;
 const JS_KEY = process.env.EXPO_PUBLIC_PARSE_JS_KEY;
 
-/** Erro devolvido pelo Back4App (ou de conexão). `codigo` é o código do Parse. */
 export class ParseError extends Error {
   codigo: number;
   constructor(mensagem: string, codigo = 0) {
@@ -22,12 +16,10 @@ export const CODIGO_SESSAO_INVALIDA = 209;
 let sessionToken: string | null = null;
 let aoSessaoInvalida: (() => void) | null = null;
 
-/** O store de autenticação chama ao logar/deslogar/reabrir o app. */
 export function setSessionToken(token: string | null) {
   sessionToken = token;
 }
 
-/** Função chamada quando o servidor recusa o token (sessão expirada). */
 export function setAoSessaoInvalida(funcao: (() => void) | null) {
   aoSessaoInvalida = funcao;
 }
@@ -61,7 +53,6 @@ export async function pedir<T = any>(caminho: string, metodo: Metodo = 'GET', co
   try {
     json = await resposta.json();
   } catch {
-    // resposta sem corpo JSON: segue com null
   }
 
   if (!resposta.ok) {
@@ -72,7 +63,6 @@ export async function pedir<T = any>(caminho: string, metodo: Metodo = 'GET', co
   return json as T;
 }
 
-/** Ponteiro Parse para um objeto de outra classe. */
 export function ponteiro(classe: string, id: string) {
   return { __type: 'Pointer', className: classe, objectId: id };
 }

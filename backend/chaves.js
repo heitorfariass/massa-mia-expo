@@ -1,7 +1,3 @@
-// Lê as chaves dos arquivos locais e coloca em process.env.
-// .env.local      -> App ID e JavaScript Key (as mesmas do app)
-// .env.seed.local -> só a Master Key, usada por scripts administrativos (nunca no app)
-
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -18,7 +14,6 @@ for (const arquivo of ['.env.local', '.env.seed.local']) {
   }
 }
 
-// Os nomes do app (EXPO_PUBLIC_*) viram os nomes usados pelos scripts.
 process.env.PARSE_APP_ID = process.env.PARSE_APP_ID || process.env.EXPO_PUBLIC_PARSE_APP_ID;
 process.env.PARSE_JS_KEY = process.env.PARSE_JS_KEY || process.env.EXPO_PUBLIC_PARSE_JS_KEY;
 process.env.PARSE_SERVER_URL = process.env.PARSE_SERVER_URL || process.env.EXPO_PUBLIC_PARSE_SERVER_URL;

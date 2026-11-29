@@ -11,7 +11,6 @@ import {
 } from '@/theme';
 
 export type StatusBadgeProps = {
-  /** Servido, Cancelado, Agendado ou Realizado. */
   status: StatusType | (string & {});
   size?: 'sm' | 'md';
   style?: StyleProp<ViewStyle>;
@@ -25,7 +24,6 @@ function findStatus(status: string): StatusType | undefined {
   return knownStatuses.find((key) => key.toLowerCase() === normalized);
 }
 
-/** Etiqueta colorida de status (vendas e eventos). */
 export function StatusBadge({ status, size = 'md', style }: StatusBadgeProps) {
   const key = findStatus(status);
   const palette = key ? statusColors[key] : neutral;

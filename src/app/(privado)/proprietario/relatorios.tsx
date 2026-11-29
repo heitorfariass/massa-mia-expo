@@ -7,21 +7,13 @@ import type { MaisConsumido } from '@/lib/types';
 import { useDados } from '@/store/dados';
 import { colors, fontFamily, fontSize, radius, spacing } from '@/theme';
 
-/** Em tablets e na web a página para de crescer, como o site (que limita a 1280px). */
 const LARGURA_MAXIMA = 1080;
 
-/** "Pizza Calabresa / Pizza Marguerita · 3" (mesmo formato do site). */
 function maisConsumido(item: MaisConsumido | null): string {
   if (!item) return '—';
   return `${item.produtos.join(' / ')} · ${item.quantidade}`;
 }
 
-/**
- * Medidas da tela: no celular os cartões ficam em uma coluna; a partir de
- * 560px de conteúdo (tablet deitado / web) entram duas colunas e, com 880px,
- * três. `compacto` cobre celulares estreitos, onde os números precisam de
- * fonte menor para não serem cortados.
- */
 function useLayout() {
   const { width } = useWindowDimensions();
   const disponivel = Math.max(0, Math.min(width, LARGURA_MAXIMA) - spacing.lg * 2);
@@ -36,7 +28,6 @@ function useLayout() {
   };
 }
 
-/** Título da tela: etiqueta, nome e explicação. */
 function Titulo({ compacto }: { compacto: boolean }) {
   return (
     <View style={styles.heading}>
@@ -58,12 +49,10 @@ function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   );
 }
 
-/** Célula da grade: largura fixa em telas largas e 100% no celular. */
 function Celula({ largura, children }: { largura?: number; children: ReactNode }) {
   return <View style={[styles.celula, largura ? { width: largura } : null]}>{children}</View>;
 }
 
-/** Linha "rótulo à esquerda, valor à direita" (ticket médio, buffet). */
 function LinhaResumo({ label, valor, ultimo = false }: { label: string; valor: string; ultimo?: boolean }) {
   return (
     <View style={[styles.resumoRow, ultimo ? null : styles.divider]}>
@@ -73,7 +62,6 @@ function LinhaResumo({ label, valor, ultimo = false }: { label: string; valor: s
   );
 }
 
-/** Uma das três colunas de valores de um dia da semana. */
 function ValorDia({
   label,
   valor,
@@ -106,7 +94,6 @@ function ValorDia({
 export default function RelatoriosScreen() {
   const { largo, compacto, larguraCartao } = useLayout();
 
-  // Dados vindos do store, que chama as 9 Cloud Functions (pergunta1..9) do Back4App.
   const relatorios = useDados((state) => state.relatorios);
   const carregando = useDados((state) => state.carregando.relatorios);
   const erro = useDados((state) => state.erros.relatorios);
@@ -119,7 +106,6 @@ export default function RelatoriosScreen() {
   const header = <Header area="Proprietário" painel="/proprietario" pagina="Relatórios" />;
   const recarregar = () => void carregarRelatorios();
 
-  // Sem dados ainda: mostra carregando ou o erro com opção de tentar de novo.
   if (!relatorios) {
     return (
       <Screen header={header} refreshing={carregando} onRefresh={recarregar}>
@@ -151,7 +137,6 @@ export default function RelatoriosScreen() {
 
         {erro ? <AlertMessage variant="error" title="Dados indisponíveis" message={erro} /> : null}
 
-        {/* ---------- Financeiro ---------- */}
         <Secao titulo="Financeiro">
           <Card style={styles.totalCard}>
             <Text style={styles.totalLabel}>Faturamento total combinado</Text>
@@ -233,7 +218,6 @@ export default function RelatoriosScreen() {
           </Card>
         </Secao>
 
-        {/* ---------- Produtos mais consumidos ---------- */}
         <Secao titulo="Produtos mais consumidos">
           <Card title="Mais consumido por dia da semana" subtitle="Salão, eventos e visão combinada">
             <View>
@@ -286,7 +270,6 @@ export default function RelatoriosScreen() {
           </Card>
         </Secao>
 
-        {/* ---------- Satisfação média ---------- */}
         <Secao titulo="Satisfação média">
           <View style={styles.satisfacaoRow}>
             {[
@@ -313,7 +296,6 @@ export default function RelatoriosScreen() {
 }
 
 const styles = StyleSheet.create({
-  // Página centralizada, com largura máxima em tablet e web.
   page: {
     width: '100%',
     maxWidth: LARGURA_MAXIMA,
@@ -357,7 +339,6 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
 
-  // Grade de cartões: uma coluna no celular, duas ou três em telas largas.
   grade: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -367,7 +348,6 @@ const styles = StyleSheet.create({
     width: '100%',
   },
 
-  // Cartão de destaque (fundo terracota), como no site.
   totalCard: {
     gap: spacing.xs,
     backgroundColor: colors.danger,
@@ -413,7 +393,6 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
 
-  // Ticket médio / eventos com buffet
   resumoRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -433,7 +412,6 @@ const styles = StyleSheet.create({
     color: colors.primaryDark,
   },
 
-  // Receita por dia da semana
   diaBlock: {
     gap: spacing.xs,
     paddingVertical: spacing.md,
@@ -478,7 +456,6 @@ const styles = StyleSheet.create({
     color: colors.primaryDark,
   },
 
-  // Mais consumido por dia
   consumoBlock: {
     gap: spacing.xs,
     paddingVertical: spacing.md,
@@ -503,7 +480,6 @@ const styles = StyleSheet.create({
     color: colors.primaryDark,
   },
 
-  // Top 3 sabores: empilhados no celular e lado a lado em telas largas.
   ranking: {
     gap: spacing.sm,
   },
@@ -549,7 +525,6 @@ const styles = StyleSheet.create({
     color: colors.textMuted,
   },
 
-  // Satisfação média (três cartões lado a lado, como no site)
   satisfacaoRow: {
     flexDirection: 'row',
     gap: spacing.sm,
