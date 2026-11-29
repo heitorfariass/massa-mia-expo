@@ -1,6 +1,3 @@
-// Estado global dos dados do negócio (Zustand): vendas, eventos, cardápio e relatórios.
-// As telas leem do store e chamam as ações; depois de cada gravação o store
-// busca a lista de novo, então a UI sempre mostra o que está no banco.
 
 import { create } from 'zustand';
 
@@ -23,9 +20,7 @@ interface DadosState {
   eventos: Evento[];
   produtos: Produto[];
   relatorios: Relatorios | null;
-  /** Recursos em carregamento, ex.: carregando.vendas */
   carregando: Record<Recurso, boolean>;
-  /** Último erro de leitura por recurso (null = sem erro) */
   erros: Record<Recurso, string | null>;
 
   carregarVendas: () => Promise<void>;
@@ -33,7 +28,6 @@ interface DadosState {
   carregarProdutos: () => Promise<void>;
   carregarRelatorios: () => Promise<void>;
 
-  // Escritas: lançam Error com mensagem pronta para a tela (use try/catch).
   registrarVenda: (dados: DadosVenda) => Promise<{ objectId: string; numPedido: number | null }>;
   editarVenda: (id: string, dados: DadosVenda, originais: ItemVendaEdicao[]) => Promise<void>;
   removerVenda: (id: string) => Promise<void>;
@@ -42,7 +36,6 @@ interface DadosState {
   alterarStatusEvento: (id: string, status: string) => Promise<void>;
   removerEvento: (id: string) => Promise<void>;
 
-  /** Esvazia tudo (chamado no logout). */
   limpar: () => void;
 }
 
@@ -50,7 +43,6 @@ const semCarregar = { vendas: false, eventos: false, produtos: false, relatorios
 const semErro = { vendas: null, eventos: null, produtos: null, relatorios: null };
 
 export const useDados = create<DadosState>()((set, get) => {
-  // Busca um recurso e guarda o resultado (ou a mensagem de erro).
   async function buscar<K extends 'vendas' | 'eventos' | 'produtos' | 'relatorios'>(
     recurso: K,
     leitura: () => Promise<DadosState[K]>,
