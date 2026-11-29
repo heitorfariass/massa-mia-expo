@@ -1,5 +1,10 @@
+<<<<<<< HEAD
+=======
+// Funções de dados do app (vendas, eventos, cardápio, relatórios).
+
+>>>>>>> 11b1e5676be0f9b7f7cb1d70160388306dc9410e
 import { dataValida, STATUS_EVENTO, TIPOS_EVENTO } from './format';
-import { pedir, ponteiro } from './parse';
+import { ParseError, pedir, ponteiro } from './parse';
 import type {
   DadosEdicaoEvento,
   DadosNovoEvento,
@@ -7,11 +12,17 @@ import type {
   Evento,
   Item,
   ItemEntrada,
+  ItemVendaEdicao,
   Produto,
   Relatorios,
   Venda,
+  VendaEdicao,
 } from './types';
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 11b1e5676be0f9b7f7cb1d70160388306dc9410e
 type Doc = Record<string, any> & { objectId: string };
 
 async function listar(classe: string, parametros = ''): Promise<Doc[]> {
@@ -51,6 +62,52 @@ export async function listarVendas(): Promise<Venda[]> {
     return { ...p, itens: lista, total: somaItens(lista) } as unknown as Venda;
   });
 }
+async function itensDaVenda(id: string): Promise<ItemVendaEdicao[]> {
+  const pedido = ponteiro('Pedido', id);
+  const filtro = encodeURIComponent(JSON.stringify({ pedido }));
+  const contagem = await pedir<{ count?: number }>('/classes/ItemProduto?where=' + filtro + '&limit=0&count=1');
+  if (!Number.isSafeInteger(contagem.count) || contagem.count! < 0) {
+    throw new Error('Não foi possível confirmar a quantidade de itens da venda.');
+  }
+
+  const itens: ItemVendaEdicao[] = [];
+  let ultimoId = '';
+  while (true) {
+    const where = encodeURIComponent(JSON.stringify({ pedido, ...(ultimoId ? { objectId: { $gt: ultimoId } } : {}) }));
+    const pagina = await listar('ItemProduto', '&include=produto&order=objectId&where=' + where);
+    if (pagina.length === 0) break;
+    for (const item of pagina) {
+      const produto = item.produto;
+      if (typeof item.objectId !== 'string' || item.objectId <= ultimoId ||
+          typeof item.updatedAt !== 'string' || !produto || produto.__type === 'Pointer' ||
+          typeof produto.objectId !== 'string' || typeof produto.nome !== 'string' ||
+          typeof produto.tamanho !== 'string' || !['PIZZA', 'BEBIDA'].includes(produto.categoria) ||
+          !Number.isSafeInteger(item.quantidade) || item.quantidade < 1 ||
+          typeof item.precoUnitario !== 'number' || !Number.isFinite(item.precoUnitario)) {
+        throw new Error('Não foi possível carregar todos os dados dos itens e produtos desta venda.');
+      }
+      ultimoId = item.objectId;
+      itens.push({ objectId: item.objectId, updatedAt: item.updatedAt, produtoId: produto.objectId,
+        descricao: descricao(produto), quantidade: item.quantidade, preco: item.precoUnitario });
+    }
+  }
+  if (itens.length !== contagem.count) {
+    throw new Error('Os itens da venda mudaram durante a consulta. Tente novamente.');
+  }
+  return itens;
+}
+
+export async function buscarVendaParaEdicao(id: string): Promise<VendaEdicao | null> {
+  let pedido: Doc;
+  try {
+    pedido = await pedir<Doc>('/classes/Pedido/' + encodeURIComponent(id));
+  } catch (erro) {
+    if (erro instanceof ParseError && erro.codigo === 101) return null;
+    throw erro;
+  }
+  const itens = await itensDaVenda(id);
+  return { ...pedido, itens, total: somaItens(itens) } as unknown as VendaEdicao;
+}
 
 export async function listarEventos(): Promise<Evento[]> {
   const [eventos, itens] = await Promise.all([listar('Evento', '&order=-numEvento'), itensPor('evento')]);
@@ -68,6 +125,10 @@ export async function listarProdutos(): Promise<Produto[]> {
   return produtos.map((p) => ({ ...p, descricao: descricao(p) }) as unknown as Produto);
 }
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> 11b1e5676be0f9b7f7cb1d70160388306dc9410e
 export async function chamarPergunta<T = any>(numero: number): Promise<T> {
   const json = await pedir<{ result: T }>('/functions/pergunta' + numero, 'POST', {});
   return json.result;
@@ -97,13 +158,17 @@ function validarItens(itens: ItemEntrada[]): string | null {
   return null;
 }
 
+<<<<<<< HEAD
 export function validarVenda(dados: DadosVenda): string | null {
+=======
+export function validarVenda(dados: DadosVenda, permitirAvaliacaoZero = false): string | null {
+>>>>>>> 11b1e5676be0f9b7f7cb1d70160388306dc9410e
   if (!dados.cliente.trim()) return 'Informe o nome do cliente.';
   if (!dataValida(dados.data)) return 'Data inválida.';
   if (dados.status === 'SERVIDO') {
     if (dados.itens.length === 0) return 'Adicione pelo menos um item à venda.';
-    if (!Number.isInteger(dados.avaliacao) || dados.avaliacao < 1 || dados.avaliacao > 5) {
-      return 'A avaliação deve ser de 1 a 5.';
+    if (!Number.isInteger(dados.avaliacao) || dados.avaliacao < (permitirAvaliacaoZero ? 0 : 1) || dados.avaliacao > 5) {
+      return permitirAvaliacaoZero ? 'A avaliação deve ser de 0 a 5.' : 'A avaliação deve ser de 1 a 5.';
     }
   }
   if (dados.status === 'CANCELADO' && !dados.motivoCancelamento.trim()) {
@@ -198,7 +263,11 @@ export async function criarEvento(dados: DadosNovoEvento): Promise<{ objectId: s
 }
 
 export async function removerVenda(id: string): Promise<void> {
+<<<<<<< HEAD
   await pedir('/classes/Pedido/' + id, 'DELETE');
+=======
+  await pedir('/classes/Pedido/' + id, 'DELETE'); 
+>>>>>>> 11b1e5676be0f9b7f7cb1d70160388306dc9410e
 }
 
 export async function removerEvento(id: string): Promise<void> {
@@ -259,8 +328,22 @@ async function sincronizarItens(
   await Promise.all(operacoes);
 }
 
+<<<<<<< HEAD
 export async function atualizarVenda(id: string, dados: DadosVenda): Promise<void> {
+=======
+export async function atualizarVenda(id: string, dados: DadosVenda, originais: ItemVendaEdicao[]): Promise<void> {
+>>>>>>> 11b1e5676be0f9b7f7cb1d70160388306dc9410e
   const { data, cliente, formaPagamento, status, avaliacao, motivoCancelamento, itens } = dados;
+  const atuais = await itensDaVenda(id);
+  if (atuais.length !== originais.length || atuais.some((item, indice) => {
+    const original = originais[indice];
+    return !original || item.objectId !== original.objectId || item.updatedAt !== original.updatedAt ||
+      item.produtoId !== original.produtoId || item.quantidade !== original.quantidade || item.preco !== original.preco;
+  })) throw new Error('Os itens desta venda foram alterados. Reabra a edição para carregar os dados atuais.');
+  if (new Set(originais.map((item) => item.produtoId)).size !== originais.length ||
+      new Set(itens.map((item) => item.produtoId)).size !== itens.length) {
+    throw new Error('Esta venda possui linhas repetidas do mesmo produto e não pode ser editada com segurança.');
+  }
   await pedir('/classes/Pedido/' + id, 'PUT', {
     data,
     cliente,
@@ -269,7 +352,18 @@ export async function atualizarVenda(id: string, dados: DadosVenda): Promise<voi
     avaliacao: status === 'SERVIDO' ? avaliacao : 0,
     motivoCancelamento: status === 'CANCELADO' ? motivoCancelamento : '',
   });
-  if (itens) await sincronizarItens('pedido', 'Pedido', id, itens);
+  const desejados = new Map(itens.map((item) => [item.produtoId, item.quantidade]));
+  const operacoes: Promise<unknown>[] = [];
+  for (const item of originais) {
+    const quantidade = desejados.get(item.produtoId);
+    desejados.delete(item.produtoId);
+    if (quantidade === undefined) operacoes.push(pedir('/classes/ItemProduto/' + encodeURIComponent(item.objectId), 'DELETE'));
+    else if (quantidade !== item.quantidade) operacoes.push(pedir('/classes/ItemProduto/' + encodeURIComponent(item.objectId), 'PUT', { quantidade }));
+  }
+  for (const [produtoId, quantidade] of desejados) {
+    operacoes.push(pedir('/classes/ItemProduto', 'POST', { produto: ponteiro('Produto', produtoId), quantidade, pedido: ponteiro('Pedido', id) }));
+  }
+  await Promise.all(operacoes);
 }
 
 export async function atualizarEvento(id: string, { itens, ...campos }: DadosEdicaoEvento): Promise<void> {

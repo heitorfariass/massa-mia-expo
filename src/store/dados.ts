@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+
+>>>>>>> 11b1e5676be0f9b7f7cb1d70160388306dc9410e
 import { create } from 'zustand';
 
 import * as backend from '@/lib/backend';
@@ -5,6 +9,7 @@ import type {
   DadosEdicaoEvento,
   DadosNovoEvento,
   DadosVenda,
+  ItemVendaEdicao,
   Evento,
   Produto,
   Relatorios,
@@ -27,7 +32,7 @@ interface DadosState {
   carregarRelatorios: () => Promise<void>;
 
   registrarVenda: (dados: DadosVenda) => Promise<{ objectId: string; numPedido: number | null }>;
-  editarVenda: (id: string, dados: DadosVenda) => Promise<void>;
+  editarVenda: (id: string, dados: DadosVenda, originais: ItemVendaEdicao[]) => Promise<void>;
   removerVenda: (id: string) => Promise<void>;
   agendarEvento: (dados: DadosNovoEvento) => Promise<{ objectId: string; numEvento: number | null }>;
   editarEvento: (id: string, dados: DadosEdicaoEvento) => Promise<void>;
@@ -84,10 +89,10 @@ export const useDados = create<DadosState>()((set, get) => {
       return resultado;
     },
 
-    async editarVenda(id, dados) {
-      const erro = backend.validarVenda(dados);
+    async editarVenda(id, dados, originais) {
+      const erro = backend.validarVenda(dados, true);
       if (erro) throw new Error(erro);
-      await backend.atualizarVenda(id, dados);
+      await backend.atualizarVenda(id, dados, originais);
       await get().carregarVendas();
     },
 
