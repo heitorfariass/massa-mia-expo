@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-=======
-
->>>>>>> 11b1e5676be0f9b7f7cb1d70160388306dc9410e
 import { create } from 'zustand';
 
 import * as backend from '@/lib/backend';

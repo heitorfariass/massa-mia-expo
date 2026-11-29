@@ -12,10 +12,7 @@ export interface Produto {
   preco: number;
   descricao: string;
 }
-<<<<<<< HEAD
 
-=======
->>>>>>> 11b1e5676be0f9b7f7cb1d70160388306dc9410e
 export interface Item {
   produtoId: string;
   descricao: string;
@@ -63,11 +60,7 @@ export interface Evento {
   publicoReal: number;
   avaliacao: number;
   status: StatusEvento;
-<<<<<<< HEAD
   diaSemana: number;
-=======
-  diaSemana: number;  
->>>>>>> 11b1e5676be0f9b7f7cb1d70160388306dc9410e
   buffet: number;
   itens: Item[];
   ingresso: number;

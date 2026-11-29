@@ -1,8 +1,3 @@
-<<<<<<< HEAD
-=======
-// Funções de dados do app (vendas, eventos, cardápio, relatórios).
-
->>>>>>> 11b1e5676be0f9b7f7cb1d70160388306dc9410e
 import { dataValida, STATUS_EVENTO, TIPOS_EVENTO } from './format';
 import { ParseError, pedir, ponteiro } from './parse';
 import type {
@@ -19,10 +14,6 @@ import type {
   VendaEdicao,
 } from './types';
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 11b1e5676be0f9b7f7cb1d70160388306dc9410e
 type Doc = Record<string, any> & { objectId: string };
 
 async function listar(classe: string, parametros = ''): Promise<Doc[]> {
@@ -125,10 +116,6 @@ export async function listarProdutos(): Promise<Produto[]> {
   return produtos.map((p) => ({ ...p, descricao: descricao(p) }) as unknown as Produto);
 }
 
-<<<<<<< HEAD
-=======
-
->>>>>>> 11b1e5676be0f9b7f7cb1d70160388306dc9410e
 export async function chamarPergunta<T = any>(numero: number): Promise<T> {
   const json = await pedir<{ result: T }>('/functions/pergunta' + numero, 'POST', {});
   return json.result;
@@ -158,11 +145,7 @@ function validarItens(itens: ItemEntrada[]): string | null {
   return null;
 }
 
-<<<<<<< HEAD
-export function validarVenda(dados: DadosVenda): string | null {
-=======
 export function validarVenda(dados: DadosVenda, permitirAvaliacaoZero = false): string | null {
->>>>>>> 11b1e5676be0f9b7f7cb1d70160388306dc9410e
   if (!dados.cliente.trim()) return 'Informe o nome do cliente.';
   if (!dataValida(dados.data)) return 'Data inválida.';
   if (dados.status === 'SERVIDO') {
@@ -263,11 +246,7 @@ export async function criarEvento(dados: DadosNovoEvento): Promise<{ objectId: s
 }
 
 export async function removerVenda(id: string): Promise<void> {
-<<<<<<< HEAD
   await pedir('/classes/Pedido/' + id, 'DELETE');
-=======
-  await pedir('/classes/Pedido/' + id, 'DELETE'); 
->>>>>>> 11b1e5676be0f9b7f7cb1d70160388306dc9410e
 }
 
 export async function removerEvento(id: string): Promise<void> {
@@ -328,11 +307,7 @@ async function sincronizarItens(
   await Promise.all(operacoes);
 }
 
-<<<<<<< HEAD
-export async function atualizarVenda(id: string, dados: DadosVenda): Promise<void> {
-=======
 export async function atualizarVenda(id: string, dados: DadosVenda, originais: ItemVendaEdicao[]): Promise<void> {
->>>>>>> 11b1e5676be0f9b7f7cb1d70160388306dc9410e
   const { data, cliente, formaPagamento, status, avaliacao, motivoCancelamento, itens } = dados;
   const atuais = await itensDaVenda(id);
   if (atuais.length !== originais.length || atuais.some((item, indice) => {
