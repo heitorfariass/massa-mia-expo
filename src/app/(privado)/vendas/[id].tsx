@@ -113,7 +113,7 @@ function Formulario({ venda, produtos, voltar }: { venda: VendaEdicao; produtos:
       await editarVenda(venda.objectId, dados, venda.itens);
       voltar();
     } catch (e) {
-      setErro((e instanceof Error ? e.message : 'Não foi possível salvar a venda.') + ' Confira os dados na listagem antes de tentar novamente, pois parte da atualização pode ter sido salva.');
+      setErro((e instanceof Error ? e.message : 'Não foi possível salvar a venda.') + ' Tentamos desfazer as alterações; confira a venda na listagem.');
     } finally {
       enviando.current = false;
       setSalvando(false);
