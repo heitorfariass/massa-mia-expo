@@ -268,44 +268,68 @@ async function itensDoDono(campo: 'pedido' | 'evento', classeDono: string, id: s
   return listar('ItemProduto', '&where=' + where);
 }
 
-async function sincronizarItens(
+type Desfazer = () => Promise<unknown>;
+type Operacao = () => Promise<Desfazer | void>;
+type ItemAtual = { objectId: string; produtoId: string; quantidade: number; preco?: number };
+
+// Executa em ordem; se alguma falhar, desfaz as anteriores (da última para a primeira)
+async function executarComRollback(operacoes: Operacao[]): Promise<void> {
+  const desfazer: Desfazer[] = [];
+  try {
+    for (const operacao of operacoes) {
+      const volta = await operacao();
+      if (volta) desfazer.push(volta);
+    }
+  } catch (erro) {
+    for (const volta of desfazer.reverse()) await volta().catch(() => {});
+    throw erro;
+  }
+}
+
+function operacoesDeItens(
   campo: 'pedido' | 'evento',
   classeDono: string,
   id: string,
+  atuais: ItemAtual[],
   itens: ItemEntrada[],
-): Promise<void> {
+): Operacao[] {
   const desejado = new Map<string, number>();
   for (const item of itens) {
     desejado.set(item.produtoId, (desejado.get(item.produtoId) || 0) + Number(item.quantidade));
   }
-
-  const atuais = await itensDoDono(campo, classeDono, id);
-  const operacoes: Promise<unknown>[] = [];
-
+  const operacoes: Operacao[] = [];
   for (const atual of atuais) {
-    const produtoId: string = atual.produto.objectId;
-    if (!desejado.has(produtoId)) {
-      operacoes.push(pedir(rota('ItemProduto', atual.objectId), 'DELETE'));
-      continue;
-    }
-    const quantidade = desejado.get(produtoId)!;
-    desejado.delete(produtoId);
-    if (quantidade !== atual.quantidade) {
-      operacoes.push(pedir(rota('ItemProduto', atual.objectId), 'PUT', { quantidade }));
+    const quantidade = desejado.get(atual.produtoId);
+    desejado.delete(atual.produtoId);
+    if (quantidade === undefined) {
+      operacoes.push(async () => {
+        await pedir(rota('ItemProduto', atual.objectId), 'DELETE');
+        return () =>
+          pedir('/classes/ItemProduto', 'POST', {
+            produto: ponteiro('Produto', atual.produtoId),
+            quantidade: atual.quantidade,
+            precoUnitario: atual.preco,
+            [campo]: ponteiro(classeDono, id),
+          });
+      });
+    } else if (quantidade !== atual.quantidade) {
+      operacoes.push(async () => {
+        await pedir(rota('ItemProduto', atual.objectId), 'PUT', { quantidade });
+        return () => pedir(rota('ItemProduto', atual.objectId), 'PUT', { quantidade: atual.quantidade });
+      });
     }
   }
-
   for (const [produtoId, quantidade] of desejado) {
-    operacoes.push(
-      pedir('/classes/ItemProduto', 'POST', {
+    operacoes.push(async () => {
+      const criado = await pedir<{ objectId: string }>('/classes/ItemProduto', 'POST', {
         produto: ponteiro('Produto', produtoId),
         quantidade,
         [campo]: ponteiro(classeDono, id),
-      }),
-    );
+      });
+      return () => pedir(rota('ItemProduto', criado.objectId), 'DELETE');
+    });
   }
-
-  await Promise.all(operacoes);
+  return operacoes;
 }
 
 export async function atualizarVenda(id: string, dados: DadosVenda, originais: ItemVendaEdicao[]): Promise<void> {
@@ -320,32 +344,37 @@ export async function atualizarVenda(id: string, dados: DadosVenda, originais: I
       new Set(itens.map((item) => item.produtoId)).size !== itens.length) {
     throw new Error('Esta venda possui linhas repetidas do mesmo produto e não pode ser editada com segurança.');
   }
-  await pedir(rota('Pedido', id), 'PUT', {
-    data,
-    cliente,
-    formaPagamento,
-    status,
-    avaliacao: status === 'SERVIDO' ? avaliacao : 0,
-    motivoCancelamento: status === 'CANCELADO' ? motivoCancelamento : '',
-  });
-  const desejados = new Map(itens.map((item) => [item.produtoId, item.quantidade]));
-  const operacoes: Promise<unknown>[] = [];
-  for (const item of originais) {
-    const quantidade = desejados.get(item.produtoId);
-    desejados.delete(item.produtoId);
-    if (quantidade === undefined) operacoes.push(pedir(rota('ItemProduto', item.objectId), 'DELETE'));
-    else if (quantidade !== item.quantidade) operacoes.push(pedir(rota('ItemProduto', item.objectId), 'PUT', { quantidade }));
-  }
-  for (const [produtoId, quantidade] of desejados) {
-    operacoes.push(pedir('/classes/ItemProduto', 'POST', { produto: ponteiro('Produto', produtoId), quantidade, pedido: ponteiro('Pedido', id) }));
-  }
-  await Promise.all(operacoes);
+    await executarComRollback([
+    ...operacoesDeItens('pedido', 'Pedido', id, originais, itens),
+    async () => {
+      await pedir(rota('Pedido', id), 'PUT', {
+        data,
+        cliente,
+        formaPagamento,
+        status,
+        avaliacao: status === 'SERVIDO' ? avaliacao : 0,
+        motivoCancelamento: status === 'CANCELADO' ? motivoCancelamento : '',
+      });
+    },
+  ]);
 }
 
 export async function atualizarEvento(id: string, { itens, ...campos }: DadosEdicaoEvento): Promise<void> {
   if (campos.status) conferirStatusEvento(campos.status);
-  if (Object.keys(campos).length > 0) {
-    await pedir(rota('Evento', id), 'PUT', campos);
+  const operacoes: Operacao[] = [];
+  if (itens) {
+    const atuais = (await itensDoDono('evento', 'Evento', id)).map((a) => ({
+      objectId: a.objectId,
+      produtoId: a.produto.objectId as string,
+      quantidade: a.quantidade as number,
+      preco: a.precoUnitario as number,
+    }));
+    operacoes.push(...operacoesDeItens('evento', 'Evento', id, atuais, itens));
   }
-  if (itens) await sincronizarItens('evento', 'Evento', id, itens);
+  if (Object.keys(campos).length > 0) {
+    operacoes.push(async () => {
+      await pedir(rota('Evento', id), 'PUT', campos);
+    });
+  }
+  await executarComRollback(operacoes);
 }
