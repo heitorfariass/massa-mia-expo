@@ -56,6 +56,11 @@ export default function Home() {
             })
           }
         />
+        <Button
+          label="Sobre o app"
+          variant="outline"
+          onPress={() => router.push("/sobre")}
+      />
       </View>
     </Screen>
   );
