@@ -15,6 +15,7 @@ import type {
 } from './types';
 
 type Doc = Record<string, any> & { objectId: string };
+const rota = (classe: string, id: string) => '/classes/' + classe + '/' + encodeURIComponent(id);
 
 async function listar(classe: string, parametros = ''): Promise<Doc[]> {
   const json = await pedir<{ results: Doc[] }>('/classes/' + classe + '?limit=1000' + parametros);
@@ -91,7 +92,7 @@ async function itensDaVenda(id: string): Promise<ItemVendaEdicao[]> {
 export async function buscarVendaParaEdicao(id: string): Promise<VendaEdicao | null> {
   let pedido: Doc;
   try {
-    pedido = await pedir<Doc>('/classes/Pedido/' + encodeURIComponent(id));
+    pedido = await pedir<Doc>(rota('Pedido', id));
   } catch (erro) {
     if (erro instanceof ParseError && erro.codigo === 101) return null;
     throw erro;
@@ -198,7 +199,7 @@ export async function criarVenda(dados: DadosVenda): Promise<{ objectId: string;
       ),
     );
   } catch (erro) {
-    await pedir('/classes/Pedido/' + pedido.objectId, 'DELETE').catch(() => {});
+    await pedir(rota('Pedido', pedido.objectId), 'DELETE').catch(() => {});
     throw erro;
   }
   return { objectId: pedido.objectId, numPedido: pedido.numPedido ?? null };
@@ -229,14 +230,14 @@ export async function criarEvento(dados: DadosNovoEvento): Promise<{ objectId: s
       ),
     );
   } catch (erro) {
-    await pedir('/classes/Evento/' + evento.objectId, 'DELETE').catch(() => {});
+    await pedir(rota('Evento', evento.objectId), 'DELETE').catch(() => {});
     throw erro;
   }
 
   let numEvento: number | null = evento.numEvento ?? null;
   if (numEvento === null) {
     try {
-      const detalhe = await pedir<Doc>('/classes/Evento/' + evento.objectId + '?keys=numEvento');
+      const detalhe = await pedir<Doc>(rota('Evento', evento.objectId) + '?keys=numEvento');
       numEvento = detalhe.numEvento ?? null;
     } catch {
       numEvento = null;
@@ -246,11 +247,11 @@ export async function criarEvento(dados: DadosNovoEvento): Promise<{ objectId: s
 }
 
 export async function removerVenda(id: string): Promise<void> {
-  await pedir('/classes/Pedido/' + id, 'DELETE');
+  await pedir(rota('Pedido', id), 'DELETE');
 }
 
 export async function removerEvento(id: string): Promise<void> {
-  await pedir('/classes/Evento/' + id, 'DELETE');
+  await pedir(rota('Evento', id), 'DELETE');
 }
 
 function conferirStatusEvento(status: string) {
@@ -259,7 +260,7 @@ function conferirStatusEvento(status: string) {
 
 export async function atualizarStatusEvento(id: string, status: string): Promise<void> {
   conferirStatusEvento(status);
-  await pedir('/classes/Evento/' + id, 'PUT', { status });
+  await pedir(rota('Evento', id), 'PUT', { status });
 }
 
 async function itensDoDono(campo: 'pedido' | 'evento', classeDono: string, id: string): Promise<Doc[]> {
@@ -284,13 +285,13 @@ async function sincronizarItens(
   for (const atual of atuais) {
     const produtoId: string = atual.produto.objectId;
     if (!desejado.has(produtoId)) {
-      operacoes.push(pedir('/classes/ItemProduto/' + atual.objectId, 'DELETE'));
+      operacoes.push(pedir(rota('ItemProduto', atual.objectId), 'DELETE'));
       continue;
     }
     const quantidade = desejado.get(produtoId)!;
     desejado.delete(produtoId);
     if (quantidade !== atual.quantidade) {
-      operacoes.push(pedir('/classes/ItemProduto/' + atual.objectId, 'PUT', { quantidade }));
+      operacoes.push(pedir(rota('ItemProduto', atual.objectId), 'PUT', { quantidade }));
     }
   }
 
@@ -319,7 +320,7 @@ export async function atualizarVenda(id: string, dados: DadosVenda, originais: I
       new Set(itens.map((item) => item.produtoId)).size !== itens.length) {
     throw new Error('Esta venda possui linhas repetidas do mesmo produto e não pode ser editada com segurança.');
   }
-  await pedir('/classes/Pedido/' + id, 'PUT', {
+  await pedir(rota('Pedido', id), 'PUT', {
     data,
     cliente,
     formaPagamento,
@@ -332,8 +333,8 @@ export async function atualizarVenda(id: string, dados: DadosVenda, originais: I
   for (const item of originais) {
     const quantidade = desejados.get(item.produtoId);
     desejados.delete(item.produtoId);
-    if (quantidade === undefined) operacoes.push(pedir('/classes/ItemProduto/' + encodeURIComponent(item.objectId), 'DELETE'));
-    else if (quantidade !== item.quantidade) operacoes.push(pedir('/classes/ItemProduto/' + encodeURIComponent(item.objectId), 'PUT', { quantidade }));
+    if (quantidade === undefined) operacoes.push(pedir(rota('ItemProduto', item.objectId), 'DELETE'));
+    else if (quantidade !== item.quantidade) operacoes.push(pedir(rota('ItemProduto', item.objectId), 'PUT', { quantidade }));
   }
   for (const [produtoId, quantidade] of desejados) {
     operacoes.push(pedir('/classes/ItemProduto', 'POST', { produto: ponteiro('Produto', produtoId), quantidade, pedido: ponteiro('Pedido', id) }));
@@ -344,7 +345,7 @@ export async function atualizarVenda(id: string, dados: DadosVenda, originais: I
 export async function atualizarEvento(id: string, { itens, ...campos }: DadosEdicaoEvento): Promise<void> {
   if (campos.status) conferirStatusEvento(campos.status);
   if (Object.keys(campos).length > 0) {
-    await pedir('/classes/Evento/' + id, 'PUT', campos);
+    await pedir(rota('Evento', id), 'PUT', campos);
   }
   if (itens) await sincronizarItens('evento', 'Evento', id, itens);
 }
