@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { colors, fontFamily, fontSize, radius, spacing } from '@/theme';
-import { formatCurrency } from '@/utils/format';
+import { real } from '@/lib/format';
 
 export type ItemRowProps = {
   produto: string;
@@ -26,7 +26,7 @@ export function ItemRow({
 }: ItemRowProps) {
   const meta =
     precoUnitario !== undefined
-      ? `${quantidade} × ${formatCurrency(precoUnitario)}`
+      ? `${quantidade} × ${real(precoUnitario)}`
       : `${quantidade} ${quantidade === 1 ? 'unidade' : 'unidades'}`;
 
   const content = (
@@ -44,7 +44,7 @@ export function ItemRow({
       </View>
 
       <View style={styles.right}>
-        <Text style={styles.subtotal}>{formatCurrency(subtotal)}</Text>
+        <Text style={styles.subtotal}>{real(subtotal)}</Text>
         {onRemove ? (
           <Pressable
             accessibilityRole="button"
@@ -64,7 +64,7 @@ export function ItemRow({
     return (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${produto}, ${quantidade}, ${formatCurrency(subtotal)}`}
+        accessibilityLabel={`${produto}, ${quantidade}, ${real(subtotal)}`}
         onPress={onPress}
         style={({ pressed }) => [styles.row, pressed ? styles.pressed : null]}
       >
@@ -77,7 +77,7 @@ export function ItemRow({
     <View
       style={styles.row}
       accessible
-      accessibilityLabel={`${produto}, ${quantidade}, ${formatCurrency(subtotal)}`}
+      accessibilityLabel={`${produto}, ${quantidade}, ${real(subtotal)}`}
     >
       {content}
     </View>
