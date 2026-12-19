@@ -6,7 +6,7 @@ function formatarNumero(valor: number, casas: number): string {
 }
 
 export function real(valor: number): string {
-  return 'R$ ' + formatarNumero(valor, 2);
+  return 'R$ ' + formatarNumero(Number.isFinite(valor) ? valor : 0, 2);
 }
 
 export function decimal(valor: number): string {
@@ -30,6 +30,11 @@ export function dataISO(textoBR: string): string | null {
   if (!m) return null;
   const iso = `${m[3]}-${m[2]}-${m[1]}`;
   return dataValida(iso) ? iso : null;
+}
+
+export function mascararData(bruto: string): string {
+  const d = bruto.replace(/\D/g, '').slice(0, 8);
+  return [d.slice(0, 2), d.slice(2, 4), d.slice(4, 8)].filter((p) => p.length > 0).join('/');
 }
 
 export function hojeISO(): string {

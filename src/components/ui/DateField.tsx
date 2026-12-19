@@ -2,8 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { colors, fontFamily, fontSize, spacing } from '@/theme';
-import { formatDateBR, maskDateInput, parseDateBR, toISODate } from '@/utils/format';
-
+import { dataBR, dataISO, mascararData } from '@/lib/format';
 import { TextField } from './TextField';
 
 export type DateFieldProps = {
@@ -31,7 +30,7 @@ export function DateField({
   placeholder = 'DD/MM/AAAA',
   containerStyle,
 }: DateFieldProps) {
-  const [text, setText] = useState(() => (value ? formatDateBR(value) : ''));
+  const [text, setText] = useState(() => (value ? dataBR(value) : ''));
   const [touched, setTouched] = useState(false);
   const lastEmitted = useRef<string | null>(null);
 
@@ -39,19 +38,18 @@ export function DateField({
     const next = value ?? '';
     if (next === lastEmitted.current) return;
     lastEmitted.current = next;
-    setText(next ? formatDateBR(next) : '');
+    setText(next ? dataBR(next) : '');
   }, [value]);
 
   const complete = text.length === 10;
-  const invalid = touched && complete && !parseDateBR(text);
+  const invalid = touched && complete && !dataISO(text);
   const message = error ?? (invalid ? 'Data inválida. Use DD/MM/AAAA.' : undefined);
 
   function handleChange(raw: string) {
-    const masked = maskDateInput(raw);
+    const masked = mascararData(raw);
     setText(masked);
 
-    const date = parseDateBR(masked);
-    const iso = date ? toISODate(date) : '';
+    const iso = dataISO(masked) ?? '';
     lastEmitted.current = iso;
     onChange?.(iso);
   }

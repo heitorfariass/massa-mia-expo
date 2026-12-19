@@ -2,10 +2,9 @@ import { SymbolView } from 'expo-symbols';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Button, Card, StatusBadge } from '@/components/ui';
-import { NOMES, dataBR } from '@/lib/format';
+import { NOMES, dataBR, real } from '@/lib/format';
 import type { Venda } from '@/lib/types';
 import { colors, fontFamily, fontSize, radius, spacing } from '@/theme';
-import { formatCurrency } from '@/utils/format';
 
 type Props = {
   venda: Venda;
@@ -37,7 +36,7 @@ export function VendaCard({ venda, podeRemover, removendo, onEditar, onRemover }
       </View>
       <View style={styles.row}>
         <Text style={[styles.value, styles.flex]}><Text style={styles.label}>Pagamento: </Text>{NOMES[venda.formaPagamento] || venda.formaPagamento || 'Não informado'}</Text>
-        <Text style={styles.total}>{formatCurrency(venda.total)}</Text>
+        <Text style={styles.total}>{real(venda.total)}</Text>
       </View>
       <View style={styles.rating}>
         <Text style={styles.label}>Avaliação</Text>

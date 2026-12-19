@@ -176,6 +176,9 @@ export default function RegistrarVendaScreen() {
       setProdutoId(null);
       setQuantidade('1');
       setData(hojeISO());
+      setFormaPagamento('PIX');
+      setStatus('SERVIDO');
+      setAvaliacao('5');
       setFormKey((atual) => atual + 1);
     } catch (e) {
       setMensagem({ tipo: 'error', texto: (e as Error).message });
