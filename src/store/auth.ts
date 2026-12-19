@@ -3,9 +3,10 @@ import { persist } from "zustand/middleware";
 
 import type { DadosCadastro } from "@/lib/auth";
 import * as auth from "@/lib/auth";
-import { setAoSessaoInvalida, setSessionToken } from "@/lib/parse";
+import { ParseError, setAoSessaoInvalida, setSessionToken } from "@/lib/parse";
 import { storage } from "@/lib/storage";
 import type { Papel, Usuario } from "@/lib/types";
+import { useDados } from "@/store/dados";
 
 interface AuthState {
   usuario: Usuario | null;
@@ -76,6 +77,7 @@ export const useAuth = create<AuthState>()(
       async sair() {
         if (get().usuario) await auth.sair();
         setSessionToken(null);
+        useDados.getState().limpar();
         set({ usuario: null, erro: null });
       },
 
@@ -88,13 +90,26 @@ export const useAuth = create<AuthState>()(
       onRehydrateStorage: () => (estado) => {
         const token = estado?.usuario?.sessionToken ?? null;
         setSessionToken(token);
-        useAuth.setState({ hidratado: true });
-        if (token) {
-          auth
-            .buscarUsuarioAtual(token)
-            .then((usuario) => useAuth.setState({ usuario }))
-            .catch(() => {});
+        if (!token) {
+          useAuth.setState({ hidratado: true });
+          return;
         }
+        // só libera as telas depois de validar o token no servidor
+        const limite = new Promise<never>((_, rejeitar) =>
+          setTimeout(() => rejeitar(new Error("tempo esgotado")), 8000),
+        );
+        Promise.race([auth.buscarUsuarioAtual(token), limite])
+          .then((usuario) => useAuth.setState({ usuario, hidratado: true }))
+          .catch((e) => {
+            if (e instanceof ParseError && (e.codigo === 209 || e.codigo === 101)) {
+              setSessionToken(null);
+              useDados.getState().limpar();
+              useAuth.setState({ usuario: null, hidratado: true });
+            } else {
+              // sem internet ou servidor lento: mantém a sessão salva
+              useAuth.setState({ hidratado: true });
+            }
+        });
       },
     },
   ),
@@ -102,6 +117,7 @@ export const useAuth = create<AuthState>()(
 
 setAoSessaoInvalida(() => {
   setSessionToken(null);
+  useDados.getState().limpar();
   useAuth.setState({
     usuario: null,
     erro: "Sua sessão expirou. Entre novamente.",
